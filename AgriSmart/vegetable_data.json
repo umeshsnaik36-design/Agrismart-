@@ -1,0 +1,622 @@
+[
+  {
+    "id": 1,
+    "en": "Onion (Big)",
+    "kn": "ದೊಡ್ಡ ಈರುಳ್ಳಿ",
+    "cat": "Daily & Roots",
+    "photo": "red onion vegetable",
+    "icon": "🧅",
+    "w": "₹56 / kg",
+    "r": "₹62 – ₹73 / kg"
+  },
+  {
+    "id": 2,
+    "en": "Tomato",
+    "kn": "ಟೊಮೇಟೊ",
+    "cat": "Daily & Roots",
+    "photo": "fresh red tomato",
+    "icon": "🍅",
+    "w": "₹30 / kg",
+    "r": "₹33 – ₹39 / kg"
+  },
+  {
+    "id": 3,
+    "en": "Potato",
+    "kn": "ಆಲೂಗಡ್ಡೆ",
+    "cat": "Daily & Roots",
+    "photo": "fresh potatoes",
+    "icon": "🥔",
+    "w": "₹33 / kg",
+    "r": "₹36 – ₹43 / kg"
+  },
+  {
+    "id": 4,
+    "en": "Carrot",
+    "kn": "ಕ್ಯಾರೆಟ್ / ಗಜ್ಜರಿ",
+    "cat": "Daily & Roots",
+    "photo": "fresh orange carrots",
+    "icon": "🥕",
+    "w": "₹37 / kg",
+    "r": "₹41 – ₹48 / kg"
+  },
+  {
+    "id": 5,
+    "en": "Brinjal / Eggplant",
+    "kn": "ಬದನೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "purple eggplant brinjal",
+    "icon": "🍆",
+    "w": "₹35 / kg",
+    "r": "₹39 – ₹46 / kg"
+  },
+  {
+    "id": 6,
+    "en": "Ladies Finger / Okra",
+    "kn": "ಬೆಂಡೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "green okra vegetable",
+    "icon": "🥬",
+    "w": "₹31 / kg",
+    "r": "₹34 – ₹40 / kg"
+  },
+  {
+    "id": 7,
+    "en": "Cabbage",
+    "kn": "ಎಲೆಕೋಸು",
+    "cat": "Leafy Greens",
+    "photo": "green cabbage vegetable",
+    "icon": "🥬",
+    "w": "₹33 / kg",
+    "r": "₹36 – ₹43 / kg"
+  },
+  {
+    "id": 8,
+    "en": "Cauliflower",
+    "kn": "ಹೂಕೋಸು",
+    "cat": "Specialty & Exotic",
+    "photo": "fresh cauliflower",
+    "icon": "🥦",
+    "w": "₹38 / kg",
+    "r": "₹42 – ₹49 / kg"
+  },
+  {
+    "id": 9,
+    "en": "Capsicum / Bell Pepper",
+    "kn": "ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "green bell pepper",
+    "icon": "🫑",
+    "w": "₹53 / kg",
+    "r": "₹58 – ₹69 / kg"
+  },
+  {
+    "id": 10,
+    "en": "Bitter Gourd",
+    "kn": "ಹಾಗಲಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "bitter gourd karela",
+    "icon": "🥒",
+    "w": "₹39 / kg",
+    "r": "₹43 – ₹51 / kg"
+  },
+  {
+    "id": 11,
+    "en": "Bottle Gourd",
+    "kn": "ಸೋರೇಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "bottle gourd lauki",
+    "icon": "🥒",
+    "w": "₹31 / kg",
+    "r": "₹34 – ₹40 / kg"
+  },
+  {
+    "id": 12,
+    "en": "Drumstick",
+    "kn": "ನುಗ್ಗೆಕಾಯಿ",
+    "cat": "Beans & Pods",
+    "photo": "moringa drumstick pods",
+    "icon": "🫛",
+    "w": "₹75 / kg",
+    "r": "₹83 – ₹98 / kg"
+  },
+  {
+    "id": 13,
+    "en": "Beetroot",
+    "kn": "ಬೀಟ್ರೂಟ್",
+    "cat": "Daily & Roots",
+    "photo": "fresh beetroot",
+    "icon": "🍠",
+    "w": "₹37 / kg",
+    "r": "₹41 – ₹48 / kg"
+  },
+  {
+    "id": 14,
+    "en": "Radish",
+    "kn": "ಮೂಲಂಗಿ",
+    "cat": "Daily & Roots",
+    "photo": "white radish daikon",
+    "icon": "🥕",
+    "w": "₹32 / kg",
+    "r": "₹35 – ₹42 / kg"
+  },
+  {
+    "id": 15,
+    "en": "Garlic",
+    "kn": "ಬೆಳ್ಳುಳ್ಳಿ",
+    "cat": "Daily & Roots",
+    "photo": "garlic bulbs",
+    "icon": "🧄",
+    "w": "₹145 / kg",
+    "r": "₹160 – ₹189 / kg"
+  },
+  {
+    "id": 16,
+    "en": "Ginger",
+    "kn": "ಶುಂಠಿ",
+    "cat": "Daily & Roots",
+    "photo": "fresh ginger root",
+    "icon": "🫚",
+    "w": "₹135 / kg",
+    "r": "₹149 – ₹176 / kg"
+  },
+  {
+    "id": 17,
+    "en": "Green Chilli",
+    "kn": "ಹಸಿಮೆಣಸಿನಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "green chili peppers",
+    "icon": "🌶️",
+    "w": "₹56 / kg",
+    "r": "₹62 – ₹73 / kg"
+  },
+  {
+    "id": 18,
+    "en": "Onion (Small / Shallots)",
+    "kn": "ಸಣ್ಣ ಈರುಳ್ಳಿ",
+    "cat": "Daily & Roots",
+    "photo": "shallots small onions",
+    "icon": "🧅",
+    "w": "₹68 / kg",
+    "r": "₹75 – ₹88 / kg"
+  },
+  {
+    "id": 19,
+    "en": "Sweet Potato",
+    "kn": "ಸಿಹಿಗೆಣಸು",
+    "cat": "Daily & Roots",
+    "photo": "sweet potato",
+    "icon": "🍠",
+    "w": "₹36 / kg",
+    "r": "₹40 – ₹47 / kg"
+  },
+  {
+    "id": 20,
+    "en": "Colocasia / Taro Root",
+    "kn": "ಕೆಸುವಿನ ಗೆಡ್ಡೆ",
+    "cat": "Daily & Roots",
+    "photo": "taro root colocasia",
+    "icon": "🥔",
+    "w": "₹42 / kg",
+    "r": "₹46 – ₹55 / kg"
+  },
+  {
+    "id": 21,
+    "en": "Elephant Foot Yam",
+    "kn": "ಸುವರ್ಣ ಗೆಡ್ಡೆ",
+    "cat": "Daily & Roots",
+    "photo": "elephant foot yam root",
+    "icon": "🥔",
+    "w": "₹44 / kg",
+    "r": "₹48 – ₹57 / kg"
+  },
+  {
+    "id": 22,
+    "en": "Tapioca / Cassava",
+    "kn": "ಮರಗೆಣಸು",
+    "cat": "Daily & Roots",
+    "photo": "cassava root tapioca",
+    "icon": "🥔",
+    "w": "₹34 / kg",
+    "r": "₹37 – ₹44 / kg"
+  },
+  {
+    "id": 23,
+    "en": "Turnip",
+    "kn": "ಟರ್ನಿಪ್",
+    "cat": "Daily & Roots",
+    "photo": "fresh turnip vegetable",
+    "icon": "🧅",
+    "w": "₹38 / kg",
+    "r": "₹42 – ₹49 / kg"
+  },
+  {
+    "id": 24,
+    "en": "Knol Khol / Kohlrabi",
+    "kn": "ಗೆಡ್ಡೆಕೋಸು",
+    "cat": "Daily & Roots",
+    "photo": "green kohlrabi vegetable",
+    "icon": "🥬",
+    "w": "₹34 / kg",
+    "r": "₹37 – ₹44 / kg"
+  },
+  {
+    "id": 25,
+    "en": "Raw Banana / Plantain",
+    "kn": "ಬಾಳೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "green plantain banana",
+    "icon": "🍌",
+    "w": "₹32 / kg",
+    "r": "₹35 – ₹42 / kg"
+  },
+  {
+    "id": 26,
+    "en": "Banana Stem",
+    "kn": "ಬಾಳೆದಿಂಡು",
+    "cat": "Daily & Roots",
+    "photo": "banana stem vegetable",
+    "icon": "🎋",
+    "w": "₹25 / kg",
+    "r": "₹28 – ₹33 / kg"
+  },
+  {
+    "id": 27,
+    "en": "Banana Flower",
+    "kn": "ಬಾಳೆಹೂವು",
+    "cat": "Specialty & Exotic",
+    "photo": "banana blossom flower",
+    "icon": "🌺",
+    "w": "₹35 / pc",
+    "r": "₹40 – ₹48 / pc"
+  },
+  {
+    "id": 28,
+    "en": "Ridge Gourd",
+    "kn": "ಹೀರೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "ridge gourd luffa",
+    "icon": "🥒",
+    "w": "₹38 / kg",
+    "r": "₹42 – ₹49 / kg"
+  },
+  {
+    "id": 29,
+    "en": "Snake Gourd",
+    "kn": "ಪಡವಲಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "snake gourd vegetable",
+    "icon": "🥒",
+    "w": "₹33 / kg",
+    "r": "₹36 – ₹43 / kg"
+  },
+  {
+    "id": 30,
+    "en": "Ivy Gourd / Tindora",
+    "kn": "ತೊಂಡೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "ivy gourd tindora",
+    "icon": "🥒",
+    "w": "₹36 / kg",
+    "r": "₹40 – ₹47 / kg"
+  },
+  {
+    "id": 31,
+    "en": "Ash Gourd / Winter Melon",
+    "kn": "ಬೂದು ಕುಂಬಳಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "winter melon ash gourd",
+    "icon": "🍈",
+    "w": "₹26 / kg",
+    "r": "₹29 – ₹34 / kg"
+  },
+  {
+    "id": 32,
+    "en": "Yellow Pumpkin",
+    "kn": "ಸಿಹಿ ಕುಂಬಳಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "yellow pumpkin vegetable",
+    "icon": "🎃",
+    "w": "₹28 / kg",
+    "r": "₹31 – ₹36 / kg"
+  },
+  {
+    "id": 33,
+    "en": "Cucumber",
+    "kn": "ಸೌತೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "fresh green cucumber",
+    "icon": "🥒",
+    "w": "₹28 / kg",
+    "r": "₹31 – ₹36 / kg"
+  },
+  {
+    "id": 34,
+    "en": "Madras Cucumber",
+    "kn": "ಮಂಗಳೂರು ಸೌತೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "yellow madras cucumber",
+    "icon": "🍈",
+    "w": "₹32 / kg",
+    "r": "₹35 – ₹42 / kg"
+  },
+  {
+    "id": 35,
+    "en": "Chayote / Chow Chow",
+    "kn": "ಸೀಮೆ ಬದನೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "chayote squash chow chow",
+    "icon": "🍐",
+    "w": "₹30 / kg",
+    "r": "₹33 – ₹39 / kg"
+  },
+  {
+    "id": 36,
+    "en": "Pointed Gourd / Parwal",
+    "kn": "ಪಟೋಲಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "pointed gourd parwal",
+    "icon": "🥒",
+    "w": "₹48 / kg",
+    "r": "₹53 – ₹62 / kg"
+  },
+  {
+    "id": 37,
+    "en": "Sponge Gourd",
+    "kn": "ತುಪ್ಪದ ಹೀರೆಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "sponge gourd vegetable",
+    "icon": "🥒",
+    "w": "₹35 / kg",
+    "r": "₹39 – ₹46 / kg"
+  },
+  {
+    "id": 38,
+    "en": "Raw Mango",
+    "kn": "ಮಾವಿನಕಾಯಿ",
+    "cat": "Gourds & Fruiting",
+    "photo": "green raw mango",
+    "icon": "🥭",
+    "w": "₹55 / kg",
+    "r": "₹61 – ₹72 / kg"
+  },
+  {
+    "id": 39,
+    "en": "Lemon",
+    "kn": "ನಿಂಬೆಹಣ್ಣು",
+    "cat": "Gourds & Fruiting",
+    "photo": "fresh yellow lemons",
+    "icon": "🍋",
+    "w": "₹65 / kg",
+    "r": "₹72 – ₹85 / kg"
+  },
+  {
+    "id": 40,
+    "en": "French Beans",
+    "kn": "ಫ್ರೆಂಚ್ ಬೀನ್ಸ್",
+    "cat": "Beans & Pods",
+    "photo": "fresh green french beans",
+    "icon": "🫛",
+    "w": "₹48 / kg",
+    "r": "₹53 – ₹62 / kg"
+  },
+  {
+    "id": 41,
+    "en": "Cluster Beans",
+    "kn": "ಗೋರಿಕಾಯಿ",
+    "cat": "Beans & Pods",
+    "photo": "guar cluster beans",
+    "icon": "🫛",
+    "w": "₹44 / kg",
+    "r": "₹48 – ₹57 / kg"
+  },
+  {
+    "id": 42,
+    "en": "Broad Beans / Flat Beans",
+    "kn": "ಅವರೆಕಾಯಿ",
+    "cat": "Beans & Pods",
+    "photo": "flat green broad beans",
+    "icon": "🫛",
+    "w": "₹52 / kg",
+    "r": "₹57 – ₹68 / kg"
+  },
+  {
+    "id": 43,
+    "en": "Cowpea / Long Beans",
+    "kn": "ಅಲಸಂದೆಕಾಯಿ",
+    "cat": "Beans & Pods",
+    "photo": "yardlong cowpea beans",
+    "icon": "🫛",
+    "w": "₹42 / kg",
+    "r": "₹46 – ₹55 / kg"
+  },
+  {
+    "id": 44,
+    "en": "Green Peas",
+    "kn": "ಹಸಿಬಟಾಣಿ",
+    "cat": "Beans & Pods",
+    "photo": "fresh green peas",
+    "icon": "🫛",
+    "w": "₹72 / kg",
+    "r": "₹79 – ₹94 / kg"
+  },
+  {
+    "id": 45,
+    "en": "Double Beans",
+    "kn": "ಡಬಲ್ ಬೀನ್ಸ್",
+    "cat": "Beans & Pods",
+    "photo": "fresh double lima beans",
+    "icon": "🫘",
+    "w": "₹68 / kg",
+    "r": "₹75 – ₹88 / kg"
+  },
+  {
+    "id": 46,
+    "en": "Sweet Corn",
+    "kn": "ಸಿಹಿ ಜೋಳ",
+    "cat": "Beans & Pods",
+    "photo": "fresh sweet corn",
+    "icon": "🌽",
+    "w": "₹35 / kg",
+    "r": "₹39 – ₹46 / kg"
+  },
+  {
+    "id": 47,
+    "en": "Spinach / Palak",
+    "kn": "ಪಾಲಕ್ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "fresh spinach leaves",
+    "icon": "🌿",
+    "w": "₹22 / bunch",
+    "r": "₹25 – ₹30 / bunch"
+  },
+  {
+    "id": 48,
+    "en": "Coriander Leaves",
+    "kn": "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "fresh cilantro coriander",
+    "icon": "🌿",
+    "w": "₹25 / bunch",
+    "r": "₹28 – ₹35 / bunch"
+  },
+  {
+    "id": 49,
+    "en": "Mint Leaves",
+    "kn": "ಪುದೀನ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "fresh mint leaves",
+    "icon": "🍃",
+    "w": "₹20 / bunch",
+    "r": "₹22 – ₹28 / bunch"
+  },
+  {
+    "id": 50,
+    "en": "Fenugreek Leaves / Methi",
+    "kn": "ಮೆಂತ್ಯೆ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "fenugreek methi leaves",
+    "icon": "🌿",
+    "w": "₹24 / bunch",
+    "r": "₹27 – ₹32 / bunch"
+  },
+  {
+    "id": 51,
+    "en": "Amaranth Leaves",
+    "kn": "ದಂಟಿನ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "amaranth leafy greens",
+    "icon": "🥬",
+    "w": "₹22 / bunch",
+    "r": "₹25 – ₹30 / bunch"
+  },
+  {
+    "id": 52,
+    "en": "Dill Leaves",
+    "kn": "ಸಬ್ಬಸಿಗೆ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "fresh dill herb",
+    "icon": "🌿",
+    "w": "₹22 / bunch",
+    "r": "₹25 – ₹30 / bunch"
+  },
+  {
+    "id": 53,
+    "en": "Curry Leaves",
+    "kn": "ಕರಿಬೇವು",
+    "cat": "Leafy Greens",
+    "photo": "fresh curry leaves",
+    "icon": "🍃",
+    "w": "₹45 / kg",
+    "r": "₹50 – ₹60 / kg"
+  },
+  {
+    "id": 54,
+    "en": "Spring Onion",
+    "kn": "ಈರುಳ್ಳಿ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "green scallions spring onion",
+    "icon": "🌱",
+    "w": "₹36 / kg",
+    "r": "₹40 – ₹47 / kg"
+  },
+  {
+    "id": 55,
+    "en": "Malabar Spinach",
+    "kn": "ಬಸಳೆ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "malabar spinach leaves",
+    "icon": "🥬",
+    "w": "₹24 / bunch",
+    "r": "₹27 – ₹32 / bunch"
+  },
+  {
+    "id": 56,
+    "en": "Sorrel Leaves / Gongura",
+    "kn": "ಪುಂಡಿ ಸೊಪ್ಪು",
+    "cat": "Leafy Greens",
+    "photo": "sorrel gongura green leaves",
+    "icon": "🍃",
+    "w": "₹24 / bunch",
+    "r": "₹27 – ₹32 / bunch"
+  },
+  {
+    "id": 57,
+    "en": "Broccoli",
+    "kn": "ಬ್ರೊಕೋಲಿ",
+    "cat": "Specialty & Exotic",
+    "photo": "fresh green broccoli",
+    "icon": "🥦",
+    "w": "₹95 / kg",
+    "r": "₹105 – ₹125 / kg"
+  },
+  {
+    "id": 58,
+    "en": "Mushroom (Button)",
+    "kn": "ಅಣಬೆ",
+    "cat": "Specialty & Exotic",
+    "photo": "white button mushrooms",
+    "icon": "🍄",
+    "w": "₹160 / kg",
+    "r": "₹180 – ₹210 / kg"
+  },
+  {
+    "id": 59,
+    "en": "Baby Corn",
+    "kn": "ಬೇಬಿ ಕಾರ್ನ್",
+    "cat": "Specialty & Exotic",
+    "photo": "fresh baby corn",
+    "icon": "🌽",
+    "w": "₹85 / kg",
+    "r": "₹95 – ₹115 / kg"
+  },
+  {
+    "id": 60,
+    "en": "Zucchini",
+    "kn": "ಝುಕಿನಿ",
+    "cat": "Specialty & Exotic",
+    "photo": "green zucchini squash",
+    "icon": "🥒",
+    "w": "₹78 / kg",
+    "r": "₹86 – ₹102 / kg"
+  },
+  {
+    "id": 61,
+    "en": "Red & Yellow Capsicum",
+    "kn": "ಕೆಂಪು ಮತ್ತು ಹಳದಿ ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ",
+    "cat": "Specialty & Exotic",
+    "photo": "red yellow bell peppers",
+    "icon": "🫑",
+    "w": "₹110 / kg",
+    "r": "₹122 – ₹145 / kg"
+  },
+  {
+    "id": 62,
+    "en": "Lettuce",
+    "kn": "ಲೆಟ್ಯೂಸ್ ಸೊಪ್ಪು",
+    "cat": "Specialty & Exotic",
+    "photo": "fresh green lettuce",
+    "icon": "🥬",
+    "w": "₹75 / kg",
+    "r": "₹83 – ₹98 / kg"
+  }
+]

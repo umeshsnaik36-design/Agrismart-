@@ -1,0 +1,638 @@
+{% extends "base.html" %}
+
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+
+<style>
+.panel {
+    background: white;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.adminform {
+    display: grid;
+    gap: 10px;
+}
+
+.adminform input,
+.adminform textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+.btn {
+    background: #218838;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 5px 3px;
+}
+
+.secondary {
+    background: #64748b;
+}
+
+.smallbtn {
+    background: #087cbe;
+    color: white;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+.dangerbtn {
+    background: #dc3545;
+}
+
+.inline {
+    display: inline;
+}
+
+.tablewrap {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 11px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #e7f5e9;
+}
+
+.muted {
+    color: #666;
+}
+
+.admin-preview {
+    width: 100%;
+    max-width: 450px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+.preview-box {
+    display: none;
+    margin-top: 15px;
+}
+
+@media(max-width:600px) {
+    .panel {
+        padding: 13px;
+    }
+}
+</style>
+
+<h1>AgriSmart Admin Dashboard</h1>
+
+<p class="muted">
+Manage vegetables, fertilizers and registered farmers.
+</p>
+
+<!-- VEGETABLE MANAGEMENT -->
+
+<section class="panel">
+
+<h2>Vegetable Management</h2>
+
+<form method="POST"
+      action="{{ url_for('save_vegetable') }}"
+      class="adminform"
+      enctype="multipart/form-data">
+
+    <input type="hidden" name="id" id="veg-id">
+
+    <label>English Name</label>
+    <input type="text" name="name_en" id="veg-en" required>
+
+    <label>Kannada Name</label>
+    <input type="text" name="name_kn" id="veg-kn" required>
+
+    <label>Wholesale Price (₹)</label>
+    <input type="number" name="wholesale_price"
+           id="veg-wholesale" min="0" step="0.01" required>
+
+    <label>Retail Price (₹)</label>
+    <input type="number" name="retail_price"
+           id="veg-retail" min="0" step="0.01" required>
+
+    <label>Category</label>
+    <input name="category" id="veg-category"
+           placeholder="Vegetables / Leafy Vegetables">
+
+    <label>Unit</label>
+    <input name="unit" id="veg-unit" value="kg" required>
+
+    <label>Photo Search Term</label>
+    <input name="photo_term" id="veg-photo-term">
+
+    <label>Image URL (Optional)</label>
+    <input type="url" name="image_url" id="veg-url">
+
+    <label>Upload Vegetable Photo</label>
+    <input type="file"
+           name="photo"
+           id="veg-photo"
+           accept=".jpg,.jpeg,.png,.webp">
+
+    <div id="veg-preview-box" style="display:none">
+        <h3>Vegetable Photo Preview</h3>
+        <img id="veg-preview"
+             style="width:200px;height:150px;object-fit:cover;border-radius:10px">
+    </div>
+
+    <button class="btn" type="submit">
+        Save Vegetable
+    </button>
+
+    <button type="button"
+            class="btn secondary"
+            onclick="clearVeg()">
+        Clear Form
+    </button>
+
+</form>
+
+<h3>All Existing Vegetables</h3>
+
+<div class="tablewrap">
+
+<table>
+    <thead>
+        <tr>
+            <th>Photo</th>
+            <th>English Name</th>
+            <th>Kannada Name</th>
+            <th>Wholesale</th>
+            <th>Retail</th>
+            <th>Unit</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for v in veg %}
+        <tr>
+            <td>
+                {% if v.image_url %}
+                    <img src="{{ v.image_url }}"
+                         style="width:65px;height:60px;object-fit:cover;border-radius:8px"
+                         alt="{{ v.name_en }}">
+                {% else %}
+                    No Photo
+                {% endif %}
+            </td>
+
+            <td>{{ v.name_en }}</td>
+            <td>{{ v.name_kn }}</td>
+            <td>{{ v.wholesale_price or 'Not updated' }}</td>
+            <td>{{ v.retail_price or 'Not updated' }}</td>
+            <td>{{ v.unit }}</td>
+            <td>{{ v.category }}</td>
+
+            <td>
+                <button type="button"
+                        class="smallbtn"
+                        onclick='editVeg(
+                            {{ v.id|tojson }},
+                            {{ v.name_en|tojson }},
+                            {{ v.name_kn|tojson }},
+                            {{ v.wholesale_price|tojson }},
+                            {{ v.retail_price|tojson }},
+                            {{ v.category|tojson }},
+                            {{ v.photo_term|tojson }},
+                            {{ v.image_url|tojson }},
+                            {{ v.unit|tojson }}
+                        )'>
+                    Edit
+                </button>
+
+                <form class="inline"
+                      method="POST"
+                      action="{{ url_for('delete_vegetable', item_id=v.id) }}"
+                      onsubmit="return confirm('Delete this vegetable?')">
+
+                    <button class="smallbtn dangerbtn"
+                            type="submit">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+
+    {% else %}
+        <tr>
+            <td colspan="8">No vegetables available.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+</div>
+</section>
+
+
+<!-- FERTILIZER MANAGEMENT -->
+
+<section class="panel">
+
+<h2>Fertilizer Management</h2>
+
+<form method="POST"
+      action="{{ url_for('save_fertilizer') }}"
+      class="adminform"
+      enctype="multipart/form-data">
+
+    <input type="hidden" name="id" id="fert-id">
+
+    <label>Fertilizer Name (English)</label>
+    <input name="name" id="fert-name" required>
+
+    <label>Fertilizer Name (Kannada)</label>
+    <input name="name_kn" id="fert-name-kn">
+
+    <label>Brand</label>
+    <input name="brand" id="fert-brand">
+
+    <label>Pack Size</label>
+    <input name="pack" id="fert-pack" placeholder="Example: 50 kg">
+
+    <label>Price (₹)</label>
+    <input type="number" step="0.01"
+           min="0" name="price" id="fert-price" required>
+
+    <label>Unit</label>
+    <input name="unit" id="fert-unit" value="bag" required>
+
+    <label>Description</label>
+    <textarea name="description" id="fert-desc"></textarea>
+
+    <label>Image URL (Optional)</label>
+    <input type="url" name="image_url" id="fert-url">
+
+    <label>Upload Fertilizer Photo</label>
+    <input type="file"
+           name="photo"
+           id="fert-photo"
+           accept=".jpg,.jpeg,.png,.webp">
+
+    <button class="btn" type="submit">Save Fertilizer</button>
+
+    <button type="button" class="btn secondary"
+            onclick="clearFert()">Clear</button>
+
+</form>
+
+<h3>Existing Fertilizers</h3>
+
+<h3>Existing Fertilizers</h3>
+
+<div class="tablewrap">
+<table>
+<tr>
+    <th>Photo</th>
+    <th>Name</th>
+    <th>Kannada</th>
+    <th>Brand</th>
+    <th>Pack</th>
+    <th>Price</th>
+    <th>Actions</th>
+</tr>
+
+{% for f in fert %}
+<tr>
+    <td>
+        {% if f.image_url %}
+        <img src="{{ f.image_url }}"
+             alt="{{ f.name }}"
+             style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
+        {% else %}
+        No Photo
+        {% endif %}
+    </td>
+
+    <td>{{ f.name }}</td>
+    <td>{{ f.name_kn }}</td>
+    <td>{{ f.brand }}</td>
+    <td>{{ f.pack }}</td>
+    <td>₹{{ f.price }}/{{ f.unit }}</td>
+
+    <td>
+        <button type="button" class="smallbtn"
+        onclick='editFert(
+            {{ f.id|tojson }},
+            {{ f.name|tojson }},
+            {{ f.name_kn|tojson }},
+            {{ f.brand|tojson }},
+            {{ f.pack|tojson }},
+            {{ f.price|tojson }},
+            {{ f.description|tojson }},
+            {{ f.unit|tojson }},
+            {{ f.image_url|tojson }}
+        )'>Edit</button>
+
+        <form class="inline" method="POST"
+        action="{{ url_for('delete_fertilizer',item_id=f.id) }}"
+        onsubmit="return confirm('Delete this fertilizer?')">
+            <button class="smallbtn dangerbtn">Delete</button>
+        </form>
+    </td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="7">No fertilizers available.</td>
+</tr>
+{% endfor %}
+
+</table>
+</div>
+</section>
+
+<!-- FARMER MANAGEMENT -->
+
+<section class="panel">
+
+    <h2>Registered Farmer Management</h2>
+
+    <h3>Edit Farmer Details</h3>
+
+    <form method="POST"
+          action="{{ url_for('update_farmer') }}"
+          class="adminform"
+          id="farmer-edit-form">
+
+        <input type="hidden" name="id" id="farmer-id">
+
+        <label>Farmer Name</label>
+        <input type="text" name="name"
+               id="farmer-name" required>
+
+        <label>Mobile Number</label>
+        <input type="text" name="mobile"
+               id="farmer-mobile" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               id="farmer-email" required>
+
+        <button type="submit" class="btn">
+            Update Farmer Details
+        </button>
+
+    </form>
+
+    <h3>All Registered Farmers</h3>
+
+    <div class="tablewrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for farmer in farmers %}
+                <tr>
+                    <td>{{ farmer.id }}</td>
+                    <td>{{ farmer.name }}</td>
+                    <td>{{ farmer.mobile }}</td>
+                    <td>{{ farmer.email }}</td>
+
+                    <td>
+                        <button type="button"
+                                class="smallbtn edit-farmer-btn"
+                                data-id="{{ farmer.id }}"
+                                data-name="{{ farmer.name }}"
+                                data-mobile="{{ farmer.mobile }}"
+                                data-email="{{ farmer.email }}">
+                            Edit
+                        </button>
+
+                        <form class="inline"
+                              method="POST"
+                             action="{{ url_for('delete_farmer', user_id=farmer.id) }}"
+                              onsubmit="return confirm('Delete this farmer?')">
+
+                            <button type="submit"
+                                    class="smallbtn dangerbtn">
+                                Delete
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+
+            {% else %}
+                <tr>
+                    <td colspan="5">
+                        No registered farmers found.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+<!-- FARMER BACKGROUND PHOTO UPLOAD -->
+
+<section class="panel">
+
+<h2>Farmer Login Background Photo</h2>
+
+<p class="muted">
+Admin can upload a farmer background photo from computer storage.
+Supported formats: JPG, JPEG and PNG only.
+</p>
+
+<form method="POST"
+action="{{ url_for('save_farmer_background') }}"
+enctype="multipart/form-data">
+
+<label>Select Background Photo</label>
+
+<input type="file"
+       name="farmer_photo"
+       id="farmer-photo"
+       accept=".jpg,.jpeg,.png"
+       required>
+<div class="preview-box" id="preview-container">
+
+<h3>Selected Photo Preview</h3>
+
+<img id="photo-preview"
+class="admin-preview"
+alt="Selected background preview">
+
+</div>
+
+<br>
+
+<button type="submit" class="btn">
+Upload Background Photo
+</button>
+
+</form>
+
+<h3>Current Saved Background</h3>
+
+<img src="{{ farmer_photo }}"
+class="admin-preview"
+alt="Current Farmer Background"
+onerror="this.style.display='none'">
+
+</section>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// VEGETABLE EDIT
+
+function editVeg(id,en,kn,wholesale,retail,category,term,url,unit) {
+
+    document.getElementById('veg-id').value = id;
+    document.getElementById('veg-en').value = en;
+    document.getElementById('veg-kn').value = kn;
+    document.getElementById('veg-wholesale').value = wholesale;
+    document.getElementById('veg-retail').value = retail;
+    document.getElementById('veg-category').value = category || '';
+    document.getElementById('veg-photo-term').value = term || '';
+    document.getElementById('veg-url').value = url || '';
+    document.getElementById('veg-unit').value = unit || 'kg';
+
+    document.getElementById('veg-photo').value = '';
+
+    window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function clearVeg() {
+
+    document.getElementById('veg-id').value = '';
+    document.getElementById('veg-en').value = '';
+    document.getElementById('veg-kn').value = '';
+    document.getElementById('veg-wholesale').value = '';
+    document.getElementById('veg-retail').value = '';
+    document.getElementById('veg-category').value = '';
+    document.getElementById('veg-photo-term').value = '';
+    document.getElementById('veg-url').value = '';
+    document.getElementById('veg-unit').value = 'kg';
+    document.getElementById('veg-photo').value = '';
+
+}
+
+// FERTILIZER EDIT
+
+function editFert(id, name, nameKn, brand, pack, price, description, unit, url) {
+
+    document.getElementById('fert-id').value = id;
+    document.getElementById('fert-name').value = name;
+    document.getElementById('fert-name-kn').value = nameKn || '';
+    document.getElementById('fert-brand').value = brand || '';
+    document.getElementById('fert-pack').value = pack || '';
+    document.getElementById('fert-price').value = price;
+    document.getElementById('fert-desc').value = description || '';
+    document.getElementById('fert-unit').value = unit || 'bag';
+    document.getElementById('fert-url').value = url || '';
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function editFarmer(id, name, mobile, email) {
+
+    document.getElementById('farmer-id').value = id;
+    document.getElementById('farmer-name').value = name;
+    document.getElementById('farmer-mobile').value = mobile;
+    document.getElementById('farmer-email').value = email;
+
+    document.getElementById('farmer-edit-form')
+        .scrollIntoView({ behavior: 'smooth' });
+}
+
+document.querySelectorAll('.edit-farmer-btn').forEach(button => {
+
+    button.addEventListener('click', function() {
+
+        editFarmer(
+            this.dataset.id,
+            this.dataset.name,
+            this.dataset.mobile,
+            this.dataset.email
+        );
+
+    });
+
+});
+
+// BACKGROUND PHOTO PREVIEW
+
+const photoInput = document.getElementById('farmer-photo');
+
+photoInput.addEventListener('change', function() {
+
+const file = this.files[0];
+
+if (!file) return;
+const allowedTypes = [
+    'image/jpeg',
+    'image/png'
+];
+
+if (!allowedTypes.includes(file.type)) {
+
+alert('Please select only JPG, JPEG or PNG image.');
+
+this.value = '';
+return;
+
+}
+
+const preview = document.getElementById('photo-preview');
+
+if (preview.dataset.objectUrl) {
+URL.revokeObjectURL(preview.dataset.objectUrl);
+}
+
+const objectUrl = URL.createObjectURL(file);
+
+preview.src = objectUrl;
+preview.dataset.objectUrl = objectUrl;
+
+document.getElementById('preview-container').style.display = 'block';
+
+});
+
+</script>
+
+{% endblock %}

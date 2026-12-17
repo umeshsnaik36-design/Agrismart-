@@ -1,0 +1,261 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.fertilizer-page {
+    padding: 25px;
+    min-height: 100vh;
+    background: #f2f8f0;
+}
+
+.fertilizer-heading {
+    text-align: center;
+    color: #176b35;
+}
+
+.fertilizer-search {
+    display: block;
+    width: 90%;
+    max-width: 500px;
+    padding: 13px;
+    margin: 20px auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.fertilizer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.fertilizer-card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px #0002;
+}
+
+.fertilizer-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    background: #f7f7f7;
+    border-radius: 8px;
+}
+
+.photo-missing {
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3e9;
+    color: #54745a;
+    border-radius: 8px;
+}
+
+.fertilizer-card h3 {
+    color: #176b35;
+    font-size: 18px;
+}
+
+.fertilizer-card p {
+    margin: 7px;
+}
+
+.kannada-name {
+    color: #333;
+    font-size: 16px;
+}
+
+.price {
+    color: #e06b00;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.fertilizer-card a {
+    display: inline-block;
+    margin: 5px;
+    color: #176b35;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.fertilizer-card a:hover {
+    text-decoration: underline;
+}
+
+.result-count {
+    text-align: center;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.no-results {
+    display: none;
+    text-align: center;
+    padding: 25px;
+    color: #666;
+}
+
+@media(max-width:600px) {
+    .fertilizer-page {
+        padding: 12px;
+    }
+
+    .fertilizer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .fertilizer-card {
+        padding: 10px;
+    }
+
+    .fertilizer-card img,
+    .photo-missing {
+        height: 130px;
+    }
+}
+</style>
+
+<div class="fertilizer-page">
+
+    <h2 class="fertilizer-heading">
+        🌱 AgriSmart Fertilizer Store
+    </h2>
+
+    <p style="text-align:center">
+        ಗೊಬ್ಬರಗಳ ಪಟ್ಟಿ | Fertilizer Catalogue
+    </p>
+
+    <input
+        type="text"
+        id="searchBox"
+        class="fertilizer-search"
+        placeholder="Search English / ಕನ್ನಡ / Brand..."
+        oninput="searchFertilizers()"
+    >
+
+    <p class="result-count" id="resultCount">
+        Showing {{ items|length }} fertilizers
+    </p>
+
+    <div class="fertilizer-grid" id="fertilizerGrid">
+
+        {% for f in items %}
+
+        <div class="fertilizer-card">
+
+            {% if f.image_url %}
+
+            <img
+                src="{{ f.image_url }}"
+                alt="{{ f.name }}"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            >
+
+            <div class="photo-missing" style="display:none">
+                📷 Product photo not added
+            </div>
+
+            {% else %}
+
+            <div class="photo-missing">
+                📷 Product photo not added
+            </div>
+
+            {% endif %}
+
+            <h3>{{ f.name }}</h3>
+
+            {% if f.name_kn %}
+            <p class="kannada-name">
+                ಕನ್ನಡ: {{ f.name_kn }}
+            </p>
+            {% endif %}
+
+            {% if f.brand %}
+            <p>Brand: {{ f.brand }}</p>
+            {% endif %}
+
+            {% if f.pack %}
+            <p>Pack: {{ f.pack }}</p>
+            {% endif %}
+
+            {% if f.description %}
+            <p>{{ f.description }}</p>
+            {% endif %}
+
+            <p class="price">
+                ₹{{ "%.2f"|format(f.price|float) }}
+                {% if f.unit %}
+                / {{ f.unit }}
+                {% endif %}
+            </p>
+
+            {% set links = brand_links|default({}) %}
+
+            {% if f.brand and links.get(f.brand) %}
+            <a
+                href="{{ links.get(f.brand) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Manufacturer Website ↗
+            </a>
+            {% endif %}
+
+        </div>
+
+        {% else %}
+
+        <p>No fertilizers added yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="no-results" id="noResults">
+        <h3>No fertilizers found.</h3>
+        <p>Try another English name, Kannada name or brand.</p>
+    </div>
+
+</div>
+
+<script>
+function searchFertilizers() {
+
+    const value = document
+        .getElementById("searchBox")
+        .value.toLowerCase().trim();
+
+    const cards = document.querySelectorAll(".fertilizer-card");
+
+    let count = 0;
+
+    cards.forEach(card => {
+
+        const text = card.innerText.toLowerCase();
+        const match = text.includes(value);
+
+        card.style.display = match ? "" : "none";
+
+        if (match) {
+            count++;
+        }
+    });
+
+    document.getElementById("resultCount").innerText =
+        "Showing " + count + " fertilizers";
+
+    document.getElementById("noResults").style.display =
+        count === 0 ? "block" : "none";
+}
+</script>
+
+{% endblock %}

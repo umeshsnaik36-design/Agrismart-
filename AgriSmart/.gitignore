@@ -1,0 +1,10 @@
+
+__pycache__/
+.env
+.env.*
+!.env.example
+database.db
+*.db
+.venv/
+venv/
+*.pyc

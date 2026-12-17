@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriSmart - AI Plant Doctor</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef7ee;
+    color: #203b29;
+}
+
+.container {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.header {
+    background: #218838;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.language {
+    text-align: right;
+    margin: 15px 0;
+}
+
+button {
+    border: none;
+    background: #218838;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover { background: #176b2b; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+.language button { background: #315b3b; }
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+label {
+    display: block;
+    margin: 12px 0 7px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.upload {
+    background: #f0f8f0;
+    padding: 18px;
+    border: 2px dashed #218838;
+    border-radius: 10px;
+    text-align: center;
+}
+
+#preview {
+    display: none;
+    max-width: 100%;
+    max-height: 250px;
+    margin: 15px auto;
+    border-radius: 10px;
+}
+
+.main-btn {
+    width: 100%;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+#loading {
+    display: none;
+    text-align: center;
+    color: #218838;
+    padding: 12px;
+}
+
+#error {
+    color: #c62828;
+    white-space: pre-wrap;
+}
+
+#diagnosisResult {
+    display: none;
+    background: #f0f8f0;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 18px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: #666;
+    padding: 15px;
+}
+
+@media(max-width:500px) {
+    .container { padding: 10px; }
+    .language { text-align: center; }
+    .language button { width: 48%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🌱 AgriSmart</h1>
+        <h2 id="pageTitle">AI Plant Doctor</h2>
+        <p id="pageSubtitle">
+            Detect Plant Diseases and Get Specific Solutions
+        </p>
+    </div>
+
+    <div class="language">
+        <button type="button" onclick="setLanguage('en')">
+            English
+        </button>
+
+        <button type="button" onclick="setLanguage('kn')">
+            ಕನ್ನಡ
+        </button>
+    </div>
+
+    <!-- AI PLANT DOCTOR ONLY -->
+
+    <div class="card" id="plantDoctor">
+
+        <h2 id="detectHeading">
+            🌿 Plant Disease Detection
+        </h2>
+
+        <label id="photoLabel">
+            Upload Plant / Leaf Photo
+        </label>
+
+        <div class="upload">
+
+            <input
+                type="file"
+                id="plantImage"
+                accept="image/jpeg,image/png,image/webp"
+            >
+
+            <img id="preview" alt="Plant preview">
+
+            <p id="photoHelp">
+                Upload a clear photo of the affected plant.
+            </p>
+
+        </div>
+
+        <label id="problemLabel">
+            Describe Your Plant Problem
+        </label>
+
+        <textarea
+            id="question"
+            placeholder="Example: My tomato leaves are turning yellow..."
+        ></textarea>
+
+        <label id="answerLabel">
+            Answer Language
+        </label>
+
+        <select id="answerLanguage">
+            <option value="English">English</option>
+            <option value="Kannada">ಕನ್ನಡ</option>
+            <option value="Both">English + ಕನ್ನಡ</option>
+        </select>
+
+        <button
+            type="button"
+            class="main-btn"
+            id="diagnoseBtn"
+            onclick="diagnosePlant()"
+        >
+            🔍 Detect Disease &amp; Get Solution
+        </button>
+
+        <div id="loading">
+            🌱 AI Doctor is examining your plant...
+        </div>
+
+        <p id="error" role="alert"></p>
+
+        <div id="diagnosisResult" aria-live="polite"></div>
+
+    </div>
+
+    <footer>
+        AgriSmart - Smart Agriculture Information System
+    </footer>
+
+</div>
+
+<script>
+
+let currentLanguage = "en";
+
+const translations = {
+
+    en: {
+        title: "AI Plant Doctor",
+        subtitle: "Detect Plant Diseases and Get Specific Solutions",
+        heading: "🌿 Plant Disease Detection",
+        photo: "Upload Plant / Leaf Photo",
+        help: "Upload a clear photo of the affected plant.",
+        problem: "Describe Your Plant Problem",
+        placeholder: "Example: My tomato leaves are turning yellow...",
+        language: "Answer Language",
+        diagnose: "🔍 Detect Disease & Get Solution",
+        loading: "🌱 AI Doctor is examining your plant...",
+        noInput: "Please upload a plant photo or enter your problem.",
+        invalid: "Please select a valid JPG, PNG or WEBP image.",
+        large: "Image must be smaller than 5 MB."
+    },
+
+    kn: {
+        title: "AI ಸಸ್ಯ ವೈದ್ಯರು",
+        subtitle: "ಸಸ್ಯ ರೋಗ ಪತ್ತೆ ಮಾಡಿ ಸೂಕ್ತ ಪರಿಹಾರ ಪಡೆಯಿರಿ",
+        heading: "🌿 ಸಸ್ಯ ರೋಗ ಪತ್ತೆ",
+        photo: "ಸಸ್ಯ / ಎಲೆಯ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        help: "ರೋಗಪೀಡಿತ ಸಸ್ಯದ ಸ್ಪಷ್ಟ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+        problem: "ನಿಮ್ಮ ಸಸ್ಯದ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ",
+        placeholder: "ಉದಾಹರಣೆ: ನನ್ನ ಟೊಮೇಟೊ ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತಿವೆ...",
+        language: "ಉತ್ತರದ ಭಾಷೆ",
+        diagnose: "🔍 ರೋಗ ಪತ್ತೆ ಮಾಡಿ ಪರಿಹಾರ ಪಡೆಯಿರಿ",
+        loading: "🌱 AI ವೈದ್ಯರು ನಿಮ್ಮ ಸಸ್ಯವನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದಾರೆ...",
+        noInput: "ದಯವಿಟ್ಟು ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಅಥವಾ ಸಮಸ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.",
+        invalid: "ಸರಿಯಾದ JPG, PNG ಅಥವಾ WEBP ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ.",
+        large: "ಚಿತ್ರದ ಗಾತ್ರ 5 MB ಗಿಂತ ಕಡಿಮೆ ಇರಬೇಕು."
+    }
+
+};
+
+
+// LANGUAGE CHANGE
+
+function setLanguage(lang) {
+
+    currentLanguage = lang;
+
+    const t = translations[
+        lang === "Kannada" || lang === "kn" ? "kn" : "en"
+    ];
+
+    document.getElementById("pageTitle").textContent = t.title;
+
+    document.getElementById("pageSubtitle").textContent = t.subtitle;
+
+    document.getElementById("detectHeading").textContent = t.heading;
+
+    document.getElementById("photoLabel").textContent = t.photo;
+
+    document.getElementById("photoHelp").textContent = t.help;
+
+    document.getElementById("problemLabel").textContent = t.problem;
+
+    document.getElementById("question").placeholder = t.placeholder;
+
+    document.getElementById("answerLabel").textContent = t.language;
+
+    document.getElementById("diagnoseBtn").textContent = t.diagnose;
+
+    document.getElementById("loading").textContent = t.loading;
+
+    document.getElementById("answerLanguage").value =
+        lang === "kn" ? "Kannada" : "English";
+
+}
+
+
+// IMAGE VALIDATION
+
+function validateImage(file) {
+
+    if (!file) return "";
+
+    const allowed = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowed.includes(file.type)) {
+        return translations[currentLanguage].invalid;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        return translations[currentLanguage].large;
+    }
+
+    return "";
+}
+
+
+// IMAGE PREVIEW
+
+document.getElementById("plantImage").addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    const preview = document.getElementById("preview");
+
+    const error = document.getElementById("error");
+
+    error.textContent = "";
+
+    if (!file) {
+
+        preview.style.display = "none";
+
+        preview.removeAttribute("src");
+
+        return;
+    }
+
+    const problem = validateImage(file);
+
+    if (problem) {
+
+        error.textContent = problem;
+
+        this.value = "";
+
+        preview.style.display = "none";
+
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+
+    preview.style.display = "block";
+
+});
+
+
+// PLANT DISEASE DETECTION
+
+async function diagnosePlant() {
+
+    const file = document.getElementById("plantImage").files[0];
+
+    const question = document.getElementById("question").value.trim();
+
+    const language = document.getElementById("answerLanguage").value;
+
+    const error = document.getElementById("error");
+
+    const loading = document.getElementById("loading");
+
+    const result = document.getElementById("diagnosisResult");
+
+    const button = document.getElementById("diagnoseBtn");
+
+    error.textContent = "";
+
+    result.style.display = "none";
+
+    if (!file && !question) {
+
+        error.textContent = translations[currentLanguage].noInput;
+
+        return;
+    }
+
+    const imageError = validateImage(file);
+
+    if (imageError) {
+
+        error.textContent = imageError;
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append(
+        "question",
+        question ||
+        "Identify the plant, diagnose its disease and provide a specific treatment."
+    );
+
+    formData.append("language", language);
+
+    formData.append("mode", "diagnosis");
+
+    if (file) {
+
+        formData.append("image", file);
+
+    }
+
+    button.disabled = true;
+
+    loading.style.display = "block";
+
+    try {
+
+        const response = await fetch("/ai-doctor", {
+
+            method: "POST",
+
+            body: formData,
+
+            credentials: "same-origin",
+
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "Accept": "application/json"
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+
+            throw new Error(data.error || "Disease detection failed.");
+
+        }
+
+        if (!data.answer || !data.answer.trim()) {
+
+            throw new Error("AI returned an empty answer.");
+
+        }
+
+        result.textContent = data.answer;
+
+        result.style.display = "block";
+
+    } catch (err) {
+
+        error.textContent = "AI Doctor Error: " + err.message;
+
+    } finally {
+
+        loading.style.display = "none";
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+// INITIAL LANGUAGE
+
+setLanguage("en");
+
+</script>
+
+</body>
+</html>

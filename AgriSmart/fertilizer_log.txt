@@ -1,0 +1,11 @@
+Total products: 63
+
+=======================================================
+PRODUCT 1/63
+Urea / Traceback (most recent call last):
+  File "C:\Users\yashwanth\Downloads\AgriSmart_Complete_Project_Farmer_Edit_Bilingual\AgriSmart\fetch_fertilizer_images.py", line 313, in <module>
+    print(english, "/", kannada)
+  File "C:\Users\yashwanth\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-5: character maps to <undefined>

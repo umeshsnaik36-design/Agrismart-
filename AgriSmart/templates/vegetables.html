@@ -1,0 +1,404 @@
+
+{% extends "base.html" %}
+
+{% block title %}AgriSmart Vegetable Market{% endblock %}
+
+{% block content %}
+
+<style>
+#agriVegetablePage {
+    width: 100%;
+}
+
+#agriVegetablePage .agri-v-header {
+    background: linear-gradient(135deg, #14532d, #2e8b57);
+    color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+#agriVegetablePage .agri-v-header h1 {
+    color: white;
+    margin: 0 0 10px;
+}
+
+#agriVegetablePage .agri-v-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+#agriVegetablePage .agri-v-controls input,
+#agriVegetablePage .agri-v-controls select {
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+#agriVegetablePage .agri-v-controls input {
+    flex: 1;
+    min-width: 220px;
+}
+
+#agriVegetablePage .agri-v-count {
+    margin: 15px 0;
+    color: #52645a;
+}
+
+#agriVegetablePage .agri-v-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+#agriVegetablePage .agri-v-card {
+    display: block !important;
+    width: 100%;
+    min-width: 0;
+    background: white !important;
+    border: 1px solid #e2e8e3;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #00000015;
+    transition: transform .2s;
+}
+
+#agriVegetablePage .agri-v-card:hover {
+    transform: translateY(-4px);
+}
+
+#agriVegetablePage .agri-v-card[hidden] {
+    display: none !important;
+}
+
+#agriVegetablePage .agri-v-image {
+    width: 100%;
+    height: 175px;
+    background: #e7f1e8;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#agriVegetablePage .agri-v-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#agriVegetablePage .agri-v-fallback {
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+    background: #e7f1e8;
+}
+
+#agriVegetablePage .agri-v-category {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    z-index: 2;
+    background: #14532ddd;
+    color: white;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+#agriVegetablePage .agri-v-details {
+    display: block !important;
+    background: white;
+    padding: 15px;
+}
+
+#agriVegetablePage .agri-v-name-en {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+}
+
+#agriVegetablePage .agri-v-name-kn {
+    font-size: 17px;
+    color: #18733d;
+    font-weight: 600;
+    margin: 7px 0 13px;
+}
+
+#agriVegetablePage .agri-v-price {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #e5e7eb;
+    padding: 11px 0;
+    font-size: 14px;
+}
+
+#agriVegetablePage .agri-v-price span {
+    color: #59645c;
+}
+
+#agriVegetablePage .agri-v-price strong {
+    color: #14532d;
+    text-align: right;
+}
+
+#agriVegetablePage .agri-v-note {
+    margin-top: 20px;
+    padding: 13px;
+    background: #f0f7f0;
+    border-radius: 8px;
+    color: #52645a;
+    font-size: 13px;
+}
+
+#agriVegetablePage .agri-v-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 30px;
+    background: white;
+    border-radius: 10px;
+}
+
+@media(max-width:600px) {
+    #agriVegetablePage .agri-v-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #agriVegetablePage .agri-v-image {
+        height: 125px;
+    }
+
+    #agriVegetablePage .agri-v-details {
+        padding: 10px;
+    }
+
+    #agriVegetablePage .agri-v-name-en {
+        font-size: 15px;
+    }
+
+    #agriVegetablePage .agri-v-name-kn {
+        font-size: 14px;
+    }
+
+    #agriVegetablePage .agri-v-price {
+        font-size: 12px;
+    }
+}
+
+</style>
+
+<div id="agriVegetablePage">
+
+    <!-- HEADER -->
+
+    <div class="agri-v-header">
+        <h1>AgriSmart – Vegetable Market</h1>
+        <div>
+            {{ items|length }} Vegetables |
+            English & Kannada Names |
+            Photos & Prices
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="agri-v-controls">
+
+        <input
+            type="search"
+            id="agriVSearch"
+            placeholder="Search English or Kannada name...">
+
+        <select id="agriVCategory">
+            <option value="All">All Categories</option>
+
+            {% for c in categories %}
+                <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+        </select>
+
+    </div>
+
+    <div class="agri-v-count" id="agriVCount">
+        Showing {{ items|length }} vegetables
+    </div>
+
+    <!-- VEGETABLE CARDS -->
+
+    <section class="agri-v-grid" id="agriVGrid">
+
+        {% for v in items %}
+
+        <article
+            class="agri-v-card"
+            data-en="{{ (v.name_en or '')|lower }}"
+            data-kn="{{ (v.name_kn or '')|lower }}"
+            data-category="{{ v.category or '' }}"
+            data-id="{{ v.id }}">
+
+            <!-- PHOTO -->
+
+            <div class="agri-v-image">
+
+                {% if v.category %}
+                <span class="agri-v-category">
+                    {{ v.category }}
+                </span>
+                {% endif %}
+
+                {% if v.image_url %}
+
+                <img
+                    src="{{ v.image_url }}"
+                    alt="{{ v.name_en }}"
+                    loading="lazy"
+                    onerror="
+                    this.style.display='none';
+                    this.parentElement.querySelector('.agri-v-fallback').style.display='flex';
+                    ">
+
+                <div class="agri-v-fallback">
+                    {{ v.icon or '🥬' }}
+                </div>
+
+                {% else %}
+
+                <div class="agri-v-fallback" style="display:flex;">
+                    {{ v.icon or '🥬' }}
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- NAMES AND PRICES -->
+
+            <div class="agri-v-details">
+
+                <div class="agri-v-name-en">
+                    {{ v.name_en }}
+                </div>
+
+                <div class="agri-v-name-kn">
+                    {{ v.name_kn or 'ಕನ್ನಡ ಹೆಸರು ಲಭ್ಯವಿಲ್ಲ' }}
+                </div>
+
+                <div class="agri-v-price">
+                    <span>Wholesale Price</span>
+                    <strong>
+                        {{ v.wholesale_price or 'Not updated' }}
+                    </strong>
+                </div>
+
+                <div class="agri-v-price">
+                    <span>Retail Price</span>
+                    <strong>
+                        {{ v.retail_price or 'Not updated' }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="agri-v-empty">
+            No vegetables available.
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <p class="agri-v-note">
+        Note: These are sample/reference prices, not live market prices.
+        Admin can update vegetable photos, names and prices.
+    </p>
+
+</div>
+
+<!-- SEARCH SCRIPT -->
+
+<script>
+(function () {
+
+    const search = document.getElementById('agriVSearch');
+    const category = document.getElementById('agriVCategory');
+
+    const cards = [
+        ...document.querySelectorAll('#agriVGrid .agri-v-card')
+    ];
+
+    const count = document.getElementById('agriVCount');
+    const grid = document.getElementById('agriVGrid');
+
+    function filterVegetables() {
+
+        const q = search.value.trim().toLocaleLowerCase();
+        const selected = category.value;
+
+        let shown = 0;
+
+        cards.forEach(card => {
+
+            const en = card.dataset.en || '';
+            const kn = card.dataset.kn || '';
+            const id = card.dataset.id || '';
+            const cat = card.dataset.category || '';
+
+            const matchesSearch =
+                en.includes(q) ||
+                kn.includes(q) ||
+                id === q;
+
+            const matchesCategory =
+                selected === 'All' ||
+                cat === selected;
+
+            card.hidden = !(matchesSearch && matchesCategory);
+
+            if (!card.hidden) {
+                shown++;
+            }
+
+        });
+
+        count.textContent =
+            `Showing ${shown} of ${cards.length} vegetables`;
+
+        let empty = grid.querySelector('.agri-v-empty');
+
+        if (shown === 0) {
+
+            if (!empty) {
+                empty = document.createElement('div');
+                empty.className = 'agri-v-empty';
+                empty.textContent =
+                    'No vegetables found. Try another search.';
+                grid.appendChild(empty);
+            }
+
+        } else if (empty) {
+            empty.remove();
+        }
+
+    }
+
+    search.addEventListener('input', filterVegetables);
+    category.addEventListener('change', filterVegetables);
+
+})();
+</script>
+
+{% endblock %}

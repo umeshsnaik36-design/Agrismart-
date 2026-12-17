@@ -1,0 +1,791 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriSmart - Weather Updates</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef7ee;
+    color: #203b29;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 18px;
+}
+
+.header {
+    text-align: center;
+    background: #218838;
+    color: white;
+    padding: 22px;
+    border-radius: 14px;
+}
+
+.header h1 { margin: 0 0 8px; }
+
+.language {
+    text-align: right;
+    margin: 15px 0;
+}
+
+.search-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+input {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    padding: 13px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #218838;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover { background: #176b2b; }
+
+.language button { background: #315b3b; }
+
+#message {
+    text-align: center;
+    margin: 15px;
+    color: #b3261e;
+    overflow-wrap: anywhere;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #0001;
+    margin-bottom: 20px;
+}
+
+.current {
+    text-align: center;
+    background: linear-gradient(135deg,#d9f5df,#fff);
+}
+
+.current img {
+    width: 100px;
+    height: 100px;
+}
+
+.temperature {
+    font-size: 48px;
+    font-weight: bold;
+    color: #218838;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.detail {
+    background: #f0f8f0;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.detail strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 19px;
+}
+
+.forecast {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 12px;
+}
+
+.day {
+    background: #f0f8f0;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.day img {
+    width: 65px;
+    height: 65px;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #555;
+}
+
+[hidden] { display: none !important; }
+
+@media(max-width:500px) {
+    .container { padding: 10px; }
+    .search-box { flex-direction: column; }
+    button { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🌦 AgriSmart</h1>
+        <h2 id="pageTitle">Weather Updates</h2>
+        <p id="subtitle">Current Weather and 5-Day Forecast</p>
+    </div>
+
+    <div class="language">
+        <button onclick="setLanguage('en')">English</button>
+        <button onclick="setLanguage('kn')">ಕನ್ನಡ</button>
+    </div>
+
+    <div class="search-box">
+
+        <input type="text"
+               id="cityInput"
+               placeholder="Enter city name"
+               onkeydown="if(event.key==='Enter') searchWeather()">
+
+        <button onclick="searchWeather()" id="searchBtn">
+            Search
+        </button>
+
+        <button onclick="getLiveLocation()" id="locationBtn">
+            📍 Use My Location
+        </button>
+
+    </div>
+
+    <p id="message" role="status">
+        Enter a city name or use your location.
+    </p>
+
+    <div id="weatherSection" hidden>
+
+        <div class="card current">
+
+            <h2 id="currentTitle">Current Weather</h2>
+
+            <h3 id="cityName">--</h3>
+
+            <img id="weatherIcon" src="" alt="Weather icon">
+
+            <div class="temperature" id="temperature">--°C</div>
+
+            <h3 id="description">--</h3>
+
+            <div class="details">
+
+                <div class="detail">
+                    💧 <span id="humidityLabel">Humidity</span>
+                    <strong id="humidity">--%</strong>
+                </div>
+
+                <div class="detail">
+                    💨 <span id="windLabel">Wind Speed</span>
+                    <strong id="wind">-- km/h</strong>
+                </div>
+
+                <div class="detail">
+                    🌡 <span id="feelsLabel">Feels Like</span>
+                    <strong id="feels">--°C</strong>
+                </div>
+
+                <div class="detail">
+                    🌧 <span id="rainLabel">Rainfall</span>
+                    <strong id="rain">-- mm</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card">
+
+            <h2 id="forecastTitle">
+                📅 5-Day Weather Forecast
+            </h2>
+
+            <div class="forecast" id="forecast">
+                <p>Forecast will appear here.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <p>AgriSmart - Smart Agriculture Information System</p>
+    </footer>
+
+</div>
+
+<script>
+
+// ======================================
+// OPENWEATHERMAP API KEY
+// ======================================
+
+// Generate your NEW key:
+// https://home.openweathermap.org/api_keys
+
+const API_KEY = "55b549d7bc1fdfb500214c5baec26fb4";
+
+const API_BASE = "https://api.openweathermap.org";
+
+let language = "en";
+
+
+// ======================================
+// LANGUAGE TRANSLATIONS
+// ======================================
+
+const translations = {
+
+    en: {
+        title: "Weather Updates",
+        subtitle: "Current Weather and 5-Day Forecast",
+        city: "Enter city name",
+        search: "Search",
+        location: "📍 Use My Location",
+        current: "Current Weather",
+        humidity: "Humidity",
+        wind: "Wind Speed",
+        feels: "Feels Like",
+        rain: "Rainfall",
+        forecast: "📅 5-Day Weather Forecast",
+        loading: "Loading weather...",
+        gps: "Getting your location...",
+        gpsDenied: "Location permission denied. Search for a city.",
+        gpsFailed: "GPS unavailable. Trying approximate location...",
+        ipFailed: "Could not detect your location. Search for a city.",
+        enterCity: "Please enter a city name.",
+        notFound: "City not found. Check the spelling.",
+        keyMissing: "Please add your OpenWeatherMap API key in the code.",
+        today: "Today",
+        forecastUnavailable: "Forecast unavailable."
+    },
+
+    kn: {
+        title: "ಹವಾಮಾನ ಮಾಹಿತಿ",
+        subtitle: "ಪ್ರಸ್ತುತ ಹವಾಮಾನ ಮತ್ತು 5 ದಿನಗಳ ಮುನ್ಸೂಚನೆ",
+        city: "ನಗರದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+        search: "ಹುಡುಕಿ",
+        location: "📍 ನನ್ನ ಸ್ಥಳ ಬಳಸಿ",
+        current: "ಪ್ರಸ್ತುತ ಹವಾಮಾನ",
+        humidity: "ತೇವಾಂಶ",
+        wind: "ಗಾಳಿಯ ವೇಗ",
+        feels: "ಅನುಭವಿಸುವ ತಾಪಮಾನ",
+        rain: "ಮಳೆಯ ಪ್ರಮಾಣ",
+        forecast: "📅 5 ದಿನಗಳ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ",
+        loading: "ಹವಾಮಾನ ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+        gps: "ನಿಮ್ಮ ಸ್ಥಳ ಪಡೆಯಲಾಗುತ್ತಿದೆ...",
+        gpsDenied: "ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ನಗರದ ಹೆಸರನ್ನು ಹುಡುಕಿ.",
+        gpsFailed: "GPS ಲಭ್ಯವಿಲ್ಲ. ಅಂದಾಜು ಸ್ಥಳ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ...",
+        ipFailed: "ಸ್ಥಳ ಪತ್ತೆಯಾಗಲಿಲ್ಲ. ನಗರದ ಹೆಸರನ್ನು ಹುಡುಕಿ.",
+        enterCity: "ದಯವಿಟ್ಟು ನಗರದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
+        notFound: "ನಗರ ಕಂಡುಬಂದಿಲ್ಲ. ಹೆಸರನ್ನು ಪರಿಶೀಲಿಸಿ.",
+        keyMissing: "OpenWeatherMap API ಕೀ ಸೇರಿಸಿ.",
+        today: "ಇಂದು",
+        forecastUnavailable: "ಮುನ್ಸೂಚನೆ ಲಭ್ಯವಿಲ್ಲ."
+    }
+
+};
+
+
+// ======================================
+// HELPER FUNCTIONS
+// ======================================
+
+const $ = id => document.getElementById(id);
+
+function tr(key) {
+    return translations[language][key] || key;
+}
+
+function showMessage(message) {
+    $("message").textContent = message;
+}
+
+
+// ======================================
+// CHANGE LANGUAGE
+// ======================================
+
+function setLanguage(lang) {
+
+    language = lang;
+
+    $("pageTitle").textContent = tr("title");
+    $("subtitle").textContent = tr("subtitle");
+    $("cityInput").placeholder = tr("city");
+
+    $("searchBtn").textContent = tr("search");
+    $("locationBtn").textContent = tr("location");
+
+    $("currentTitle").textContent = tr("current");
+    $("humidityLabel").textContent = tr("humidity");
+    $("windLabel").textContent = tr("wind");
+    $("feelsLabel").textContent = tr("feels");
+    $("rainLabel").textContent = tr("rain");
+
+    $("forecastTitle").textContent = tr("forecast");
+}
+
+
+// ======================================
+// CHECK API KEY
+// ======================================
+
+function checkAPIKey() {
+
+    if (
+        !API_KEY ||
+        API_KEY.includes("PASTE_YOUR") ||
+        API_KEY.trim() === ""
+    ) {
+        showMessage(tr("keyMissing"));
+        return false;
+    }
+
+    return true;
+}
+
+
+// ======================================
+// API REQUEST FUNCTION
+// ======================================
+
+async function fetchJSON(url) {
+
+    let response;
+
+    try {
+        response = await fetch(url);
+    } catch (error) {
+        throw new Error(
+            "Network failed. Check internet, VPN, firewall and browser connection."
+        );
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+
+        throw new Error(
+            `${response.status}: ${data.message || response.statusText}`
+        );
+
+    }
+
+    return data;
+}
+
+
+// ======================================
+// SEARCH ANY CITY
+// ======================================
+
+async function searchWeather() {
+
+    if (!checkAPIKey()) return;
+
+    const city = $("cityInput").value.trim();
+
+    if (!city) {
+        showMessage(tr("enterCity"));
+        return;
+    }
+
+    showMessage(tr("loading"));
+
+    try {
+
+        const url =
+            `${API_BASE}/geo/1.0/direct?q=${encodeURIComponent(city)}&limit=1&appid=${encodeURIComponent(API_KEY)}`;
+
+        const places = await fetchJSON(url);
+
+        if (!places.length) {
+            showMessage(tr("notFound"));
+            return;
+        }
+
+        const place = places[0];
+
+        await loadWeather(
+            place.lat,
+            place.lon,
+            `${place.name}, ${place.country}`
+        );
+
+    } catch (error) {
+
+        console.error("City search error:", error);
+
+        showMessage("Search error: " + error.message);
+
+    }
+
+}
+
+
+// ======================================
+// GPS LOCATION
+// ======================================
+
+function getLiveLocation() {
+
+    if (!checkAPIKey()) return;
+
+    if (!navigator.geolocation) {
+        ipLocationFallback();
+        return;
+    }
+
+    showMessage(tr("gps"));
+
+    navigator.geolocation.getCurrentPosition(
+
+        async function(position) {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            let placeName = "My Location";
+
+            try {
+
+                const url =
+                    `${API_BASE}/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${encodeURIComponent(API_KEY)}`;
+
+                const places = await fetchJSON(url);
+
+                if (places.length) {
+                    placeName =
+                        `${places[0].name}, ${places[0].country}`;
+                }
+
+            } catch (error) {
+
+                console.warn("Reverse location lookup failed:", error);
+
+            }
+
+            await loadWeather(lat, lon, placeName);
+
+        },
+
+        function(error) {
+
+            if (error.code === 1) {
+
+                showMessage(tr("gpsDenied"));
+
+            } else {
+
+                showMessage(tr("gpsFailed"));
+                ipLocationFallback();
+
+            }
+
+        },
+
+        {
+            enableHighAccuracy: false,
+            timeout: 12000,
+            maximumAge: 300000
+        }
+
+    );
+
+}
+
+
+// ======================================
+// APPROXIMATE IP LOCATION
+// ======================================
+
+async function ipLocationFallback() {
+
+    try {
+
+        const location = await fetchJSON("https://ipapi.co/json/");
+
+        if (!location.latitude || !location.longitude) {
+            throw new Error("Location coordinates unavailable");
+        }
+
+        const place =
+            `${location.city || "Approximate location"}${location.country_name ? ", " + location.country_name : ""}`;
+
+        await loadWeather(
+            location.latitude,
+            location.longitude,
+            place
+        );
+
+    } catch (error) {
+
+        console.error("IP location error:", error);
+
+        showMessage(tr("ipFailed") + " " + error.message);
+
+    }
+
+}
+
+
+// ======================================
+// LOAD CURRENT WEATHER
+// ======================================
+
+async function loadWeather(lat, lon, place) {
+
+    showMessage(tr("loading"));
+
+    $("weatherSection").hidden = false;
+
+    const currentURL =
+        `${API_BASE}/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${encodeURIComponent(API_KEY)}`;
+
+    let currentData;
+
+    try {
+
+        currentData = await fetchJSON(currentURL);
+
+        displayCurrentWeather(currentData, place);
+
+    } catch (error) {
+
+        console.error("Current weather error:", error);
+
+        showMessage("Current weather error: " + error.message);
+
+        return;
+
+    }
+
+
+    // ==================================
+    // LOAD 5-DAY FORECAST SEPARATELY
+    // ==================================
+
+    const forecastURL =
+        `${API_BASE}/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${encodeURIComponent(API_KEY)}`;
+
+    try {
+
+        const forecastData = await fetchJSON(forecastURL);
+
+        displayForecast(forecastData);
+
+        showMessage("");
+
+    } catch (error) {
+
+        console.error("Forecast error:", error);
+
+        $("forecast").textContent =
+            tr("forecastUnavailable") + " " + error.message;
+
+        showMessage("Forecast error: " + error.message);
+
+    }
+
+}
+
+
+// ======================================
+// DISPLAY CURRENT WEATHER
+// ======================================
+
+function displayCurrentWeather(data, place) {
+
+    $("cityName").textContent = place;
+
+    $("temperature").textContent =
+        Math.round(data.main.temp) + "°C";
+
+    $("description").textContent =
+        data.weather[0].description;
+
+    $("weatherIcon").src =
+        `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+    $("humidity").textContent =
+        data.main.humidity + "%";
+
+    $("wind").textContent =
+        (data.wind.speed * 3.6).toFixed(1) + " km/h";
+
+    $("feels").textContent =
+        Math.round(data.main.feels_like) + "°C";
+
+    const rainAmount = data.rain
+        ? (data.rain["1h"] ?? data.rain["3h"] ?? 0)
+        : 0;
+
+    $("rain").textContent =
+        rainAmount.toFixed(1) + " mm";
+
+}
+
+
+// ======================================
+// DISPLAY 5-DAY FORECAST
+// ======================================
+
+function displayForecast(data) {
+
+    const daily = {};
+
+    data.list.forEach(item => {
+
+        const date = item.dt_txt.split(" ")[0];
+
+        if (!daily[date]) {
+
+            daily[date] = {
+                temps: [],
+                rain: [],
+                items: []
+            };
+
+        }
+
+        daily[date].temps.push(item.main.temp);
+
+        daily[date].rain.push((item.pop || 0) * 100);
+
+        daily[date].items.push(item);
+
+    });
+
+
+    const dates = Object.keys(daily).slice(0, 5);
+
+    if (!dates.length) {
+
+        $("forecast").textContent =
+            tr("forecastUnavailable");
+
+        return;
+
+    }
+
+    $("forecast").innerHTML = "";
+
+    dates.forEach((date, index) => {
+
+        const day = daily[date];
+
+        const representative =
+            day.items.find(item =>
+                item.dt_txt.includes("12:00:00")
+            ) || day.items[0];
+
+        const dateObject = new Date(date + "T12:00:00");
+
+        const locale =
+            language === "kn" ? "kn-IN" : "en-IN";
+
+        const dayName = index === 0
+            ? tr("today")
+            : dateObject.toLocaleDateString(
+                locale,
+                { weekday: "short" }
+            );
+
+        const dateText =
+            dateObject.toLocaleDateString(
+                locale,
+                { day: "numeric", month: "short" }
+            );
+
+        const card = document.createElement("div");
+
+        card.className = "day";
+
+        const title = document.createElement("h3");
+        title.textContent = dayName;
+
+        const dateLine = document.createElement("p");
+        dateLine.textContent = dateText;
+
+        const icon = document.createElement("img");
+
+        icon.src =
+            `https://openweathermap.org/img/wn/${representative.weather[0].icon}@2x.png`;
+
+        icon.alt = "Weather";
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            representative.weather[0].description;
+
+        const temperature = document.createElement("strong");
+
+        temperature.textContent =
+            `${Math.round(Math.max(...day.temps))}°C / ${Math.round(Math.min(...day.temps))}°C`;
+
+        const rain = document.createElement("p");
+
+        rain.textContent =
+            `🌧 ${Math.round(Math.max(...day.rain))}%`;
+
+        card.append(
+            title,
+            dateLine,
+            icon,
+            description,
+            temperature,
+            rain
+        );
+
+        $("forecast").appendChild(card);
+
+    });
+
+}
+
+
+// ======================================
+// START APPLICATION
+// ======================================
+
+setLanguage("en");
+
+</script>
+
+</body>
+</html>

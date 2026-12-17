@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.language-switch {
+    text-align: center;
+    margin: 22px 0;
+}
+
+.language-switch button {
+    padding: 10px 25px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    background: #218838;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.language-switch button.active {
+    background: #104d25;
+    outline: 2px solid #8bcf9a;
+}
+
+</style>
+
+<h1>
+    <span data-en="Welcome" data-kn="ಸ್ವಾಗತ">Welcome</span>,
+    {{ session.get('name') }} 👋
+</h1>
+
+<p class="muted"
+   data-en="Choose a service to continue."
+   data-kn="ಮುಂದುವರಿಯಲು ಒಂದು ಸೇವೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.">
+    Choose a service to continue.
+</p>
+
+<!-- LANGUAGE BUTTONS -->
+<div class="language-switch">
+
+    <button id="englishBtn"
+            class="active"
+            type="button"
+            onclick="changeDashboardLanguage('en')">
+        English
+    </button>
+
+    <button id="kannadaBtn"
+            type="button"
+            onclick="changeDashboardLanguage('kn')">
+        ಕನ್ನಡ
+    </button>
+
+</div>
+
+<!-- DASHBOARD CARDS -->
+<div class="grid">
+
+    <a class="tile linktile"
+       href="{{ url_for('vegetables') }}">
+        🥕
+        <h2 data-en="Vegetable Prices"
+            data-kn="ತರಕಾರಿ ಬೆಲೆಗಳು">
+            Vegetable Prices
+        </h2>
+        <p data-en="View vegetable photos and market prices."
+           data-kn="ತರಕಾರಿಗಳ ಚಿತ್ರಗಳು ಮತ್ತು ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.">
+            View vegetable photos and market prices.
+        </p>
+    </a>
+
+    <a class="tile linktile"
+       href="{{ url_for('fertilizers_page') }}">
+        🌾
+        <h2 data-en="Fertilizers"
+            data-kn="ರಸಗೊಬ್ಬರಗಳು">
+            Fertilizers
+        </h2>
+        <p data-en="View fertilizer products and prices."
+           data-kn="ರಸಗೊಬ್ಬರಗಳ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಬೆಲೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.">
+            View fertilizer products and prices.
+        </p>
+    </a>
+
+    <a class="tile linktile"
+       href="{{ url_for('weather') }}">
+        ⛅
+        <h2 data-en="Weather"
+            data-kn="ಹವಾಮಾನ">
+            Weather
+        </h2>
+        <p data-en="Check weather updates for your location."
+           data-kn="ನಿಮ್ಮ ಪ್ರದೇಶದ ಹವಾಮಾನ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.">
+            Check weather updates for your location.
+        </p>
+    </a>
+
+    <a class="tile linktile"
+       href="{{ url_for('ai_doctor') }}">
+        🩺
+        <h2 data-en="AI Doctor"
+            data-kn="AI ಸಸ್ಯ ವೈದ್ಯರು">
+            AI Doctor
+        </h2>
+        <p data-en="Upload a plant photo and find disease solutions."
+           data-kn="ಸಸ್ಯದ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ರೋಗಗಳಿಗೆ ಪರಿಹಾರ ಕಂಡುಕೊಳ್ಳಿ.">
+            Upload a plant photo and find disease solutions.
+        </p>
+    </a>
+
+</div>
+
+<script>
+function changeDashboardLanguage(language) {
+
+    document.querySelectorAll("[data-en][data-kn]").forEach(function(element) {
+
+        element.textContent =
+            language === "kn"
+                ? element.getAttribute("data-kn")
+                : element.getAttribute("data-en");
+
+    });
+
+    document.getElementById("englishBtn")
+        .classList.toggle("active", language === "en");
+
+    document.getElementById("kannadaBtn")
+        .classList.toggle("active", language === "kn");
+}
+</script>
+
+{% endblock %}
