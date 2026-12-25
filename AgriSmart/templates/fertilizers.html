@@ -1,261 +1,935 @@
 
-{% extends "base.html" %}
-{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriSmart - Fertilizer Market</title>
 
 <style>
-.fertilizer-page {
-    padding: 25px;
-    min-height: 100vh;
-    background: #f2f8f0;
+* {
+    box-sizing: border-box;
 }
 
-.fertilizer-heading {
-    text-align: center;
-    color: #176b35;
+:root {
+    --bg: #526d68;
+    --dark: #104536;
+    --green: #168b20;
+    --lime: #a6ff35;
+    --mint: #dff3e9;
 }
 
-.fertilizer-search {
-    display: block;
-    width: 90%;
-    max-width: 500px;
-    padding: 13px;
-    margin: 20px auto;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(120deg,#526d68,#aebfba,#d5e0dc);
+    color: #123b2b;
 }
 
-.fertilizer-grid {
+/* MAIN LAYOUT */
+
+.layout {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
+    grid-template-columns: 260px minmax(0,1fr);
+    gap: 22px;
+    max-width: 1800px;
+    margin: auto;
+    padding: 18px;
 }
 
-.fertilizer-card {
-    background: white;
-    padding: 15px;
-    border-radius: 12px;
+/* SIDEBAR */
+
+.sidebar {
+    background: linear-gradient(150deg,#174d40,#063a31);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 27px;
+    padding: 24px 14px;
+    min-height: calc(100vh - 36px);
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+    color: white;
+}
+
+.brand {
     text-align: center;
-    box-shadow: 0 3px 12px #0002;
+    margin-bottom: 38px;
 }
 
-.fertilizer-card img {
+.brand h2 {
+    font-size: 28px;
+    margin: 5px 0;
+}
+
+.brand h2 span {
+    color: var(--lime);
+}
+
+.brand p {
+    color: #d5eee1;
+    font-size: 13px;
+}
+
+.side-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.side-links a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 12px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: white;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.side-links a:hover,
+.side-links a.active {
+    background: linear-gradient(120deg,#48c900,#168b00);
+    transform: translateX(4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+}
+
+.side-icon {
+    font-size: 23px;
+}
+
+.side-divider {
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,.3);
+    margin: 25px 5px;
+}
+
+/* CONTENT */
+
+.content {
+    min-width: 0;
+    padding: 5px;
+}
+
+/* HEADER */
+
+.hero {
+    min-height: 135px;
+    padding: 25px 32px;
+    border-radius: 25px;
+    background: linear-gradient(110deg,#104c35,#27834e);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+    box-shadow: 0 15px 30px rgba(0,40,20,.25);
+}
+
+.hero h1 {
+    font-size: clamp(23px,3vw,36px);
+    margin: 0;
+}
+
+.hero h1 span {
+    color: var(--lime);
+}
+
+.hero p {
+    margin-bottom: 0;
+    color: #e3ffeb;
+}
+
+.hero-icon {
+    font-size: 65px;
+    filter: drop-shadow(0 8px 7px #0005);
+}
+
+/* TOP NAV */
+
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 28px;
+}
+
+.top-nav a {
+    padding: 12px 18px;
+    background: linear-gradient(145deg,#effff6,#d5eee0);
+    color: #164b35;
+    border: 1px solid white;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 800;
+    box-shadow: 0 7px 15px #00331b25;
+    transition: .3s;
+}
+
+.top-nav a:hover,
+.top-nav a.active {
+    color: white;
+    background: linear-gradient(120deg,#43c900,#08752b);
+    transform: translateY(-4px);
+}
+
+/* HEADINGS */
+
+.heading {
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+    text-shadow: 0 3px 8px #0003;
+    margin: 20px 5px;
+}
+
+.subheading {
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    margin: 28px 5px 17px;
+    text-shadow: 0 3px 8px #0003;
+}
+
+/* SEARCH */
+
+.tools {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+    margin: 20px 0 28px;
+}
+
+.tools input,
+.tools select {
     width: 100%;
-    height: 170px;
-    object-fit: contain;
-    background: #f7f7f7;
-    border-radius: 8px;
+    height: 55px;
+    padding: 0 22px;
+    border: 2px solid white;
+    border-radius: 30px;
+    outline: none;
+    background: #effff6;
+    color: #164b35;
+    font-size: 15px;
+    box-shadow: 0 8px 18px #00331b25;
 }
 
-.photo-missing {
-    height: 170px;
+.tools input:focus,
+.tools select:focus {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 4px #a6ff3533;
+}
+
+/* PRODUCT GRID */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+/* CARD */
+
+.product-card {
+    min-width: 0;
+    padding: 13px;
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 24px;
+    background: linear-gradient(145deg,#eafff4,#cde9da);
+    box-shadow:
+        0 13px 25px rgba(0,40,20,.22),
+        inset 0 2px 5px white;
+    transition: .35s;
+}
+
+.product-card:hover {
+    transform: translateY(-9px) scale(1.015);
+    box-shadow: 0 24px 35px rgba(0,40,20,.32);
+}
+
+/* IMAGE AREA */
+
+.product-visual {
+    height: 160px;
+    border-radius: 17px;
+    background: linear-gradient(145deg,#f5fff9,#d9eee2);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #edf3e9;
-    color: #54745a;
-    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
 }
 
-.fertilizer-card h3 {
-    color: #176b35;
+.product-visual img {
+    width: 95%;
+    height: 145px;
+    object-fit: contain;
+    filter: drop-shadow(0 9px 7px #0003);
+    transition: .4s;
+}
+
+.product-card:hover .product-visual img {
+    transform: scale(1.08) translateY(-4px);
+}
+
+/* 3D BAG */
+
+.package {
+    width: 112px;
+    height: 132px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: white;
+    border-radius: 10px 10px 15px 15px;
+    transform: perspective(400px) rotateY(-7deg);
+    box-shadow:
+        inset 8px 0 9px #ffffff55,
+        inset -8px 0 9px #0003,
+        7px 12px 13px #0003;
+    transition: .4s;
+}
+
+.product-card:hover .package,
+.product-card:hover .bottle {
+    transform: perspective(400px) rotateY(0deg) translateY(-7px) scale(1.06);
+}
+
+.package::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 4px;
+    right: 4px;
+    height: 10px;
+    background: linear-gradient(#fff,#b9c8bd);
+    border-radius: 5px;
+    box-shadow: 0 3px 3px #0003;
+}
+
+.package::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 24px;
+    background: rgba(0,0,0,.13);
+    border-radius: 0 0 13px 13px;
+}
+
+.package.dap {
+    background: linear-gradient(100deg,#e7f0e9,#fff 35%,#c9d9ce 75%,#8b9d91);
+}
+
+.package.gypsum {
+    background: linear-gradient(100deg,#e5edf2,#fff 35%,#d5e4ef 75%,#9db4c9);
+}
+
+.package.mop {
+    background: linear-gradient(100deg,#f7e4e4,#fff 35%,#f2c9c9 75%,#c88989);
+}
+
+.package.npk {
+    background: linear-gradient(100deg,#e1f0f8,#fff 35%,#b9dce9 75%,#76aabd);
+}
+
+.package.mixture {
+    background: linear-gradient(100deg,#e3eee2,#fff 35%,#b9d6b7 75%,#769e73);
+}
+
+.package.orange {
+    background: linear-gradient(100deg,#fff0d5,#fff 35%,#ffd59a 75%,#d99b46);
+}
+
+.package.purple {
+    background: linear-gradient(100deg,#eee0fa,#fff 35%,#d5b8eb 75%,#9970bd);
+}
+
+.package-name {
+    position: relative;
+    z-index: 2;
+    color: #17412d;
+    text-align: center;
+    font-size: 21px;
+    font-weight: 1000;
+    text-shadow: 0 1px white;
+    padding: 4px;
+}
+
+.package-mark {
+    position: relative;
+    z-index: 2;
+    font-size: 25px;
+    margin-top: 5px;
+    filter: drop-shadow(0 3px 2px #0003);
+}
+
+.package-stripe {
+    position: absolute;
+    bottom: 25px;
+    width: 100%;
+    height: 10px;
+    background: #239c32;
+    z-index: 1;
+}
+
+/* 3D BOTTLE */
+
+.bottle {
+    position: relative;
+    width: 75px;
+    height: 115px;
+    border-radius: 19px 19px 13px 13px;
+    margin-top: 16px;
+    background: linear-gradient(90deg,#b9d9c2,#fff 35%,#d3ead9 75%,#8eb79b);
+    box-shadow:
+        inset 7px 0 7px #ffffffaa,
+        inset -7px 0 8px #0002,
+        8px 12px 14px #0003;
+    transition: .4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bottle::before {
+    content: "";
+    position: absolute;
+    width: 37px;
+    height: 20px;
+    top: -17px;
+    background: repeating-linear-gradient(
+        0deg,#08732c 0 3px,#29a64c 3px 5px
+    );
+    border-radius: 5px 5px 2px 2px;
+    box-shadow: inset 0 2px 3px #fff7;
+}
+
+.bottle::after {
+    content: "";
+    position: absolute;
+    top: 43px;
+    left: 4px;
+    right: 4px;
+    height: 42px;
+    border-radius: 5px;
+    background: linear-gradient(120deg,#d9ffb8,#f7fff2,#b6e9a5);
+    border: 1px solid #a9d9a0;
+}
+
+.bottle-label {
+    position: relative;
+    z-index: 2;
+    color: #14532d;
+    font-size: 13px;
+    font-weight: 1000;
+    text-align: center;
+}
+
+.bottle-leaf {
+    position: absolute;
+    z-index: 3;
+    top: 77px;
+    font-size: 17px;
+}
+
+/* PRODUCT DETAILS */
+
+.category {
+    display: inline-block;
+    background: #b9edaa;
+    color: #14532d;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.product-card h2 {
+    color: #123d29;
     font-size: 18px;
+    margin: 10px 0 5px;
+    font-weight: 900;
 }
 
-.fertilizer-card p {
-    margin: 7px;
+.local-name {
+    color: #9b621d;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 6px;
 }
 
-.kannada-name {
-    color: #333;
+.description {
+    color: #435e4c;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 35px;
+}
+
+/* PRICE */
+
+.price-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: linear-gradient(120deg,#e6ffd8,#c9f3b1);
+    border: 1px solid white;
+    border-radius: 17px;
+    padding: 11px;
+    margin-top: 13px;
+    box-shadow: inset 0 2px 5px #fff9,0 5px 10px #00331b12;
+}
+
+.price-info span {
+    display: block;
+    color: #42604b;
+    font-size: 11px;
+}
+
+.price-info strong {
+    display: block;
+    color: #075c2c;
+    font-size: 21px;
+    margin-top: 4px;
+    font-weight: 1000;
+}
+
+.price-arrow {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    background: linear-gradient(145deg,#5ad800,#168a00);
+    box-shadow: 0 6px 12px #006b283d;
+}
+
+.unavailable .price-box {
+    background: #e8e9e8;
+}
+
+.unavailable .price-info strong {
+    color: #777;
     font-size: 16px;
 }
 
-.price {
-    color: #e06b00;
-    font-size: 20px;
-    font-weight: bold;
-}
+/* EMPTY AND BANNER */
 
-.fertilizer-card a {
-    display: inline-block;
-    margin: 5px;
-    color: #176b35;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.fertilizer-card a:hover {
-    text-decoration: underline;
-}
-
-.result-count {
+.empty {
+    grid-column: 1/-1;
     text-align: center;
-    color: #555;
-    margin-bottom: 20px;
+    background: #e5f5eb;
+    padding: 28px;
+    border-radius: 18px;
+    color: #174b35;
 }
 
-.no-results {
-    display: none;
-    text-align: center;
-    padding: 25px;
-    color: #666;
+.banner {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background: linear-gradient(120deg,#dff3e9,#edfff3);
+    border: 2px solid white;
+    border-radius: 24px;
+    padding: 24px;
+    margin-top: 30px;
+    box-shadow: 0 13px 25px #00331b25;
+}
+
+.banner-icon {
+    font-size: 60px;
+}
+
+.banner h2 {
+    margin: 0 0 8px;
+    color: #123d29;
+}
+
+.banner p {
+    margin: 0;
+    color: #52695a;
+    line-height: 1.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1200px) {
+    .product-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        min-height: auto;
+    }
+
+    .side-links {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
 }
 
 @media(max-width:600px) {
-    .fertilizer-page {
-        padding: 12px;
-    }
-
-    .fertilizer-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .fertilizer-card {
+    .layout {
         padding: 10px;
     }
 
-    .fertilizer-card img,
-    .photo-missing {
-        height: 130px;
+    .product-grid,
+    .tools {
+        grid-template-columns: 1fr;
+    }
+
+    .side-links {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .hero {
+        padding: 20px;
+    }
+
+    .hero-icon {
+        font-size: 42px;
+    }
+
+    .banner {
+        flex-direction: column;
+        text-align: center;
     }
 }
 </style>
+</head>
 
-<div class="fertilizer-page">
+<body>
 
-    <h2 class="fertilizer-heading">
-        🌱 AgriSmart Fertilizer Store
-    </h2>
+<div class="layout">
 
-    <p style="text-align:center">
-        ಗೊಬ್ಬರಗಳ ಪಟ್ಟಿ | Fertilizer Catalogue
-    </p>
+<!-- SIDEBAR -->
 
-    <input
-        type="text"
-        id="searchBox"
-        class="fertilizer-search"
-        placeholder="Search English / ಕನ್ನಡ / Brand..."
-        oninput="searchFertilizers()"
-    >
+<aside class="sidebar">
 
-    <p class="result-count" id="resultCount">
-        Showing {{ items|length }} fertilizers
-    </p>
+    <div class="brand">
+        <h2>🌿 Agri<span>Smart</span></h2>
+        <p>Smart Farming Platform</p>
+    </div>
 
-    <div class="fertilizer-grid" id="fertilizerGrid">
+    <nav class="side-links">
+
+        <a href="{{ url_for('dashboard') }}">
+            <span class="side-icon">🏠</span> Dashboard
+        </a>
+
+        <a href="{{ url_for('vegetables') }}">
+            <span class="side-icon">🥕</span> Vegetable Prices
+        </a>
+
+        <a href="{{ url_for('fertilizers_page') }}" class="active">
+            <span class="side-icon"></span> Fertilizers
+        </a>
+
+        <a href="{{ url_for('weather') }}">
+            <span class="side-icon">🌤️</span> Weather
+        </a>
+
+        <a href="{{ url_for('ai_doctor') }}">
+            <span class="side-icon">🩺</span> AI Doctor
+        </a>
+
+    </nav>
+
+    <hr class="side-divider">
+
+    <nav class="side-links">
+        <a href="{{ url_for('logout') }}">
+            <span class="side-icon">🚪</span> Logout
+        </a>
+    </nav>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="content">
+
+    <header class="hero">
+        <div>
+            <h1>Agri<span>Smart</span> Fertilizer Market</h1>
+            <p>Fertilizer information and latest available prices</p>
+        </div>
+        <div class="hero-icon"></div>
+    </header>
+
+
+    <!-- NAVIGATION -->
+
+    <nav class="top-nav">
+        <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('vegetables') }}">🥕 Vegetables</a>
+        <a href="{{ url_for('fertilizers_page') }}" class="active">🌿 Fertilizers</a>
+        <a href="{{ url_for('weather') }}">🌤️ Weather</a>
+        <a href="{{ url_for('ai_doctor') }}">🩺 AI Doctor</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+    </nav>
+
+
+    <h2 class="heading">🌿 Available Fertilizers</h2>
+
+
+    <!-- SEARCH AND CATEGORY -->
+
+    <div class="tools">
+
+        <input type="search"
+               id="search"
+               placeholder="🔍 Search fertilizer name...">
+
+        <select id="category">
+            <option value="">All Categories</option>
+
+            {% for c in categories %}
+                <option value="{{ c|lower }}">{{ c }}</option>
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+
+    <!-- UNAVAILABLE PRICES -->
+
+    <h3 class="subheading">Fertilizers Awaiting Price Updates</h3>
+
+    <div class="product-grid" id="unavailableGrid">
 
         {% for f in items %}
+        {% if f.price is none or f.price <= 0 %}
 
-        <div class="fertilizer-card">
+        {% set product_info = ((f.name or '') ~ ' ' ~ (f.unit or ''))|lower %}
+        {% set liquid = 'liquid' in product_info or 'bottle' in product_info or 'litre' in product_info or 'liter' in product_info or 'ml' in product_info %}
 
-            {% if f.image_url %}
+        <article class="product-card unavailable"
+            data-name="{{ (f.name ~ ' ' ~ (f.local_name or '') ~ ' ' ~ (f.category or ''))|lower }}"
+            data-category="{{ (f.category or 'Fertilizer')|lower }}">
 
-            <img
-                src="{{ f.image_url }}"
-                alt="{{ f.name }}"
-                loading="lazy"
-                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-            >
+            <div class="product-visual">
 
-            <div class="photo-missing" style="display:none">
-                📷 Product photo not added
-            </div>
-
-            {% else %}
-
-            <div class="photo-missing">
-                📷 Product photo not added
-            </div>
-
-            {% endif %}
-
-            <h3>{{ f.name }}</h3>
-
-            {% if f.name_kn %}
-            <p class="kannada-name">
-                ಕನ್ನಡ: {{ f.name_kn }}
-            </p>
-            {% endif %}
-
-            {% if f.brand %}
-            <p>Brand: {{ f.brand }}</p>
-            {% endif %}
-
-            {% if f.pack %}
-            <p>Pack: {{ f.pack }}</p>
-            {% endif %}
-
-            {% if f.description %}
-            <p>{{ f.description }}</p>
-            {% endif %}
-
-            <p class="price">
-                ₹{{ "%.2f"|format(f.price|float) }}
-                {% if f.unit %}
-                / {{ f.unit }}
+                {% if f.image_url %}
+                    <img src="{{ f.image_url }}"
+                         alt="{{ f.name }}"
+                         loading="lazy"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                 {% endif %}
-            </p>
 
-            {% set links = brand_links|default({}) %}
+                <div class="fallback"
+                     style="{% if f.image_url %}display:none{% endif %}">
 
-            {% if f.brand and links.get(f.brand) %}
-            <a
-                href="{{ links.get(f.brand) }}"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Manufacturer Website ↗
-            </a>
+                    {% if liquid %}
+
+                        <div class="bottle">
+                            <span class="bottle-label">LIQUID<br>NPK</span>
+                            <span class="bottle-leaf">🌿</span>
+                        </div>
+
+                    {% else %}
+
+                        <div class="package {{ 'dap' if 'dap' in product_info else 'gypsum' if 'gypsum' in product_info else 'mop' if 'mop' in product_info else 'mixture' if 'mixture' in product_info else 'npk' }}">
+                            <span class="package-name">{{ f.name }}</span>
+                            <span class="package-mark">🌿</span>
+                            <span class="package-stripe"></span>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <span class="category">{{ f.category or 'Fertilizer' }}</span>
+
+            <h2>{{ f.name }}</h2>
+
+            {% if f.local_name %}
+                <div class="local-name">{{ f.local_name }}</div>
             {% endif %}
 
-        </div>
+            <p class="description">
+                {{ f.description or 'Agricultural fertilizer' }}
+            </p>
 
-        {% else %}
+            <div class="price-box">
+                <div class="price-info">
+                    <span>Latest available price</span>
+                    <strong>Not available</strong>
+                    {% if f.unit %}<span>{{ f.unit }}</span>{% endif %}
+                </div>
+                <div class="price-arrow">→</div>
+            </div>
 
-        <p>No fertilizers added yet.</p>
+        </article>
 
+        {% endif %}
         {% endfor %}
 
     </div>
 
-    <div class="no-results" id="noResults">
-        <h3>No fertilizers found.</h3>
-        <p>Try another English name, Kannada name or brand.</p>
+
+    <!-- AVAILABLE PRICES -->
+
+    <h3 class="subheading">💚 Fertilizers With Available Prices</h3>
+
+    <div class="product-grid" id="availableGrid">
+
+        {% for f in items %}
+        {% if f.price is not none and f.price > 0 %}
+
+        {% set product_info = ((f.name or '') ~ ' ' ~ (f.unit or ''))|lower %}
+        {% set liquid = 'liquid' in product_info or 'bottle' in product_info or 'litre' in product_info or 'liter' in product_info or 'ml' in product_info %}
+
+        <article class="product-card"
+            data-name="{{ (f.name ~ ' ' ~ (f.local_name or '') ~ ' ' ~ (f.category or ''))|lower }}"
+            data-category="{{ (f.category or 'Fertilizer')|lower }}">
+
+            <div class="product-visual">
+
+                {% if f.image_url %}
+                    <img src="{{ f.image_url }}"
+                         alt="{{ f.name }}"
+                         loading="lazy"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                {% endif %}
+
+                <div class="fallback"
+                     style="{% if f.image_url %}display:none{% endif %}">
+
+                    {% if liquid %}
+
+                        <div class="bottle">
+                            <span class="bottle-label">LIQUID<br>NPK</span>
+                            <span class="bottle-leaf">🌿</span>
+                        </div>
+
+                    {% else %}
+
+                        <div class="package {{ 'dap' if 'dap' in product_info else 'gypsum' if 'gypsum' in product_info else 'mop' if 'mop' in product_info else 'mixture' if 'mixture' in product_info else 'npk' }}">
+                            <span class="package-name">{{ f.name }}</span>
+                            <span class="package-mark">🌿</span>
+                            <span class="package-stripe"></span>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <span class="category">{{ f.category or 'Fertilizer' }}</span>
+
+            <h2>{{ f.name }}</h2>
+
+            {% if f.local_name %}
+                <div class="local-name">{{ f.local_name }}</div>
+            {% endif %}
+
+            <p class="description">
+                {{ f.description or 'Agricultural fertilizer' }}
+            </p>
+
+            <div class="price-box">
+                <div class="price-info">
+                    <span>Latest available price</span>
+                    <strong>₹{{ '%.2f'|format(f.price) }}</strong>
+                    {% if f.unit %}<span>{{ f.unit }}</span>{% endif %}
+                </div>
+                <div class="price-arrow">→</div>
+            </div>
+
+        </article>
+
+        {% endif %}
+        {% endfor %}
+
     </div>
 
+
+    <p class="empty" id="noResults" hidden>
+        No matching fertilizers found.
+    </p>
+
+
+    <!-- BOTTOM BANNER -->
+
+    <section class="banner">
+        <div class="banner-icon"></div>
+        <div>
+            <h2>Smart Farming with AgriSmart</h2>
+            <p>
+                Choose quality fertilizers, check available prices
+                and make smarter farming decisions with AgriSmart.
+            </p>
+        </div>
+    </section>
+
+</main>
 </div>
 
+
+<!-- SEARCH AND FILTER -->
+
 <script>
-function searchFertilizers() {
+const search = document.getElementById("search");
+const category = document.getElementById("category");
+const cards = document.querySelectorAll(".product-card");
+const noResults = document.getElementById("noResults");
 
-    const value = document
-        .getElementById("searchBox")
-        .value.toLowerCase().trim();
+function filterFertilizers() {
 
-    const cards = document.querySelectorAll(".fertilizer-card");
+    const term = search.value.toLowerCase().trim();
+    const selected = category.value.toLowerCase();
 
     let count = 0;
 
     cards.forEach(card => {
 
-        const text = card.innerText.toLowerCase();
-        const match = text.includes(value);
+        const name = card.dataset.name || "";
+        const cardCategory = card.dataset.category || "";
 
-        card.style.display = match ? "" : "none";
+        const matchesName = name.includes(term);
+        const matchesCategory =
+            !selected || selected === cardCategory;
 
-        if (match) {
-            count++;
-        }
+        const visible = matchesName && matchesCategory;
+
+        card.hidden = !visible;
+
+        if (visible) count++;
     });
 
-    document.getElementById("resultCount").innerText =
-        "Showing " + count + " fertilizers";
-
-    document.getElementById("noResults").style.display =
-        count === 0 ? "block" : "none";
+    noResults.hidden = count !== 0;
 }
+
+search.addEventListener("input", filterFertilizers);
+category.addEventListener("change", filterFertilizers);
 </script>
 
-{% endblock %}
+</body>
+</html>

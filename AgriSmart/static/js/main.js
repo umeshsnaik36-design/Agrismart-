@@ -49,5 +49,44 @@ document.querySelectorAll('[data-en][data-kn]:not(.agri-v-card)').forEach(functi
   const btn=document.getElementById("language-toggle");if(btn)btn.textContent=lang==="kn"?"English":"ಕನ್ನಡ";
   document.body.dataset.language=lang;
 }
-function toggleLanguage(){const next=document.body.dataset.language==="kn"?"en":"kn";localStorage.setItem("agrismart-language",next);location.reload();}
-document.addEventListener("DOMContentLoaded",()=>{const lang=localStorage.getItem("agrismart-language")||"en";applyLanguage(lang);});
+function toggleLanguage() {
+    const current =
+        localStorage.getItem("agrismart-language") || "en";
+
+    const next = current === "kn" ? "en" : "kn";
+
+    localStorage.setItem("agrismart-language", next);
+
+    location.reload();
+}
+// HIDE OLD HEADER AND FOOTER
+document.addEventListener("DOMContentLoaded", function () {
+
+    const path = window.location.pathname;
+
+    const authPages = [
+        "/forgot-password",
+        "/reset-password",
+        "/register"
+    ];
+
+    if (authPages.includes(path)) {
+
+        document.body.classList.add("auth-page");
+
+        const nav = document.querySelector("nav.nav");
+        const footer = document.querySelector("body > footer");
+
+        if (nav) nav.style.display = "none";
+        if (footer) footer.style.display = "none";
+
+        const main = document.querySelector("main.container");
+
+        if (main) {
+            main.style.width = "100%";
+            main.style.maxWidth = "100%";
+            main.style.margin = "0";
+            main.style.padding = "0";
+        }
+    }
+});

@@ -9,170 +9,587 @@
 <style>
 * { box-sizing: border-box; }
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #eef7ee;
-    color: #203b29;
+:root {
+    --dark: #104536;
+    --green: #168b20;
+    --lime: #a6ff35;
 }
 
-.container {
-    max-width: 1000px;
-    margin: 25px auto;
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #123b2b;
+    background: linear-gradient(120deg,#526d68,#aebfba,#d5e0dc);
+}
+
+/* MAIN LAYOUT */
+
+.layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0,1fr);
+    gap: 22px;
+    max-width: 1800px;
+    margin: auto;
     padding: 18px;
 }
 
-.header {
-    text-align: center;
-    background: #218838;
+/* SIDEBAR */
+
+.sidebar {
+    background: linear-gradient(150deg,#174d40,#063a31);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 27px;
+    padding: 24px 14px;
+    min-height: calc(100vh - 36px);
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
     color: white;
-    padding: 22px;
-    border-radius: 14px;
 }
 
-.header h1 { margin: 0 0 8px; }
-
-.language {
-    text-align: right;
-    margin: 15px 0;
+.brand {
+    text-align: center;
+    margin-bottom: 38px;
 }
 
-.search-box {
+.brand h2 {
+    font-size: 28px;
+    margin: 5px 0;
+}
+
+.brand h2 span { color: var(--lime); }
+
+.brand p {
+    color: #d5eee1;
+    font-size: 13px;
+}
+
+.side-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.side-links a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 12px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: white;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.side-links a:hover,
+.side-links a.active {
+    background: linear-gradient(120deg,#48c900,#168b00);
+    transform: translateX(4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+}
+
+.side-icon { font-size: 23px; }
+
+.side-divider {
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,.3);
+    margin: 25px 5px;
+}
+
+/* CONTENT */
+
+.content {
+    min-width: 0;
+    padding: 5px;
+}
+
+/* HEADER */
+
+.hero {
+    min-height: 135px;
+    padding: 25px 32px;
+    border-radius: 25px;
+    background: linear-gradient(110deg,#104c35,#27834e);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+    box-shadow: 0 15px 30px rgba(0,40,20,.25);
+}
+
+.hero h1 {
+    font-size: clamp(23px,3vw,36px);
+    margin: 0;
+}
+
+.hero h1 span { color: var(--lime); }
+
+.hero p {
+    margin-bottom: 0;
+    color: #e3ffeb;
+}
+
+.hero-icon {
+    font-size: 65px;
+    filter: drop-shadow(0 8px 7px #0005);
+}
+
+/* NAVIGATION */
+
+.top-nav {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 28px;
+}
+
+.top-nav a {
+    padding: 12px 18px;
+    background: linear-gradient(145deg,#effff6,#d5eee0);
+    color: #164b35;
+    border: 1px solid white;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 800;
+    box-shadow: 0 7px 15px #00331b25;
+    transition: .3s;
+}
+
+.top-nav a:hover,
+.top-nav a.active {
+    color: white;
+    background: linear-gradient(120deg,#43c900,#08752b);
+    transform: translateY(-4px);
+}
+
+/* SECTION HEADING */
+
+.heading {
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+    text-shadow: 0 3px 8px #0003;
+    margin: 20px 5px;
+}
+
+/* LANGUAGE BUTTONS */
+
+.language {
+    display: flex;
+    justify-content: flex-end;
     gap: 10px;
+    margin: 18px 0;
+}
+
+.language button {
+    border: 1px solid white;
+    padding: 11px 22px;
+    border-radius: 25px;
+    background: linear-gradient(145deg,#effff6,#d5eee0);
+    color: #164b35;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 12px #00331b22;
+}
+
+.language button.active {
+    color: white;
+    background: linear-gradient(120deg,#43c900,#08752b);
+}
+
+/* SEARCH */
+
+.search-box {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto auto;
+    gap: 12px;
     margin: 20px 0;
 }
 
-input {
-    flex: 1;
-    min-width: 180px;
-    padding: 13px;
-    border: 1px solid #bbb;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
-button {
-    padding: 13px 18px;
-    border: none;
-    border-radius: 8px;
-    background: #218838;
-    color: white;
-    cursor: pointer;
+.search-box input {
+    width: 100%;
+    min-width: 0;
+    height: 55px;
+    padding: 0 22px;
+    border: 2px solid white;
+    border-radius: 30px;
+    outline: none;
+    background: #effff6;
+    color: #164b35;
     font-size: 15px;
+    box-shadow: 0 8px 18px #00331b25;
 }
 
-button:hover { background: #176b2b; }
+.search-box button {
+    padding: 0 22px;
+    border: 0;
+    border-radius: 30px;
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    background: linear-gradient(120deg,#43c900,#08752b);
+    box-shadow: 0 7px 15px #00331b35;
+    transition: .3s;
+}
 
-.language button { background: #315b3b; }
+.search-box button:hover {
+    transform: translateY(-4px);
+}
 
 #message {
+    min-height: 22px;
+    color: white;
+    font-weight: 700;
     text-align: center;
-    margin: 15px;
-    color: #b3261e;
     overflow-wrap: anywhere;
 }
 
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px #0001;
-    margin-bottom: 20px;
+/* WEATHER CARDS */
+
+.weather-card {
+    padding: 23px;
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 26px;
+    background: linear-gradient(145deg,#eafff4,#cde9da);
+    box-shadow:
+        0 13px 25px rgba(0,40,20,.22),
+        inset 0 2px 5px white;
+    margin: 20px 0;
+    transition: .3s;
 }
+
+.weather-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 35px #00331b35;
+}
+
+/* CURRENT WEATHER */
 
 .current {
     text-align: center;
-    background: linear-gradient(135deg,#d9f5df,#fff);
+    position: relative;
+    overflow: hidden;
+}
+
+.current::before {
+    content: " ";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: #a6ff3530;
+    top: -100px;
+    right: -80px;
+}
+
+.current h2 {
+    color: #14532d;
+    font-size: 25px;
+    position: relative;
+}
+
+#cityName {
+    color: #164b35;
+    font-size: 24px;
 }
 
 .current img {
-    width: 100px;
-    height: 100px;
+    width: 125px;
+    height: 125px;
+    filter: drop-shadow(0 12px 9px #0003);
 }
 
 .temperature {
-    font-size: 48px;
-    font-weight: bold;
-    color: #218838;
+    font-size: clamp(45px,7vw,70px);
+    font-weight: 1000;
+    color: #168b20;
+    text-shadow: 0 5px 12px #168b2030;
 }
+
+#description {
+    text-transform: capitalize;
+    color: #42604b;
+}
+
+/* WEATHER DETAILS */
 
 .details {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
-    gap: 12px;
-    margin-top: 20px;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 13px;
+    margin-top: 25px;
 }
 
 .detail {
-    background: #f0f8f0;
-    padding: 15px;
-    border-radius: 10px;
+    padding: 20px 10px;
+    border: 1px solid white;
+    border-radius: 20px;
     text-align: center;
+    background: linear-gradient(145deg,#e6ffd8,#c9f3b1);
+    box-shadow: 0 7px 15px #00331b18;
+    transition: .3s;
+}
+
+.detail:hover {
+    transform: translateY(-5px);
+}
+
+.detail-icon {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.detail span {
+    display: block;
+    color: #42604b;
+    font-size: 13px;
 }
 
 .detail strong {
     display: block;
     margin-top: 8px;
-    font-size: 19px;
+    font-size: 20px;
+    color: #075c2c;
+}
+
+/* FORECAST */
+
+.forecast-title {
+    color: #14532d;
+    font-size: 24px;
+    margin: 5px 0 20px;
 }
 
 .forecast {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
-    gap: 12px;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 13px;
 }
 
 .day {
-    background: #f0f8f0;
-    padding: 15px;
-    border-radius: 12px;
+    background: linear-gradient(145deg,#effff6,#cdebd8);
+    border: 1px solid white;
+    border-radius: 20px;
+    padding: 15px 8px;
     text-align: center;
+    box-shadow: 0 8px 17px #00331b18;
+    transition: .3s;
+}
+
+.day:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 15px 25px #00331b30;
+}
+
+.day h3 {
+    color: #14532d;
+    font-size: 16px;
 }
 
 .day img {
-    width: 65px;
-    height: 65px;
+    width: 75px;
+    height: 75px;
+    filter: drop-shadow(0 7px 5px #0002);
+}
+
+.day p {
+    color: #52695a;
+    font-size: 13px;
+}
+
+.day strong {
+    display: block;
+    color: #08752b;
+    font-size: 15px;
+}
+
+/* BANNER */
+
+.banner {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background: linear-gradient(120deg,#dff3e9,#edfff3);
+    border: 2px solid white;
+    border-radius: 24px;
+    padding: 24px;
+    margin-top: 30px;
+    box-shadow: 0 13px 25px #00331b25;
+}
+
+.banner-icon { font-size: 60px; }
+
+.banner h2 {
+    margin: 0 0 8px;
+    color: #123d29;
+}
+
+.banner p {
+    margin: 0;
+    color: #52695a;
+    line-height: 1.6;
 }
 
 footer {
     text-align: center;
-    padding: 15px;
-    color: #555;
+    padding: 18px;
+    color: white;
 }
 
 [hidden] { display: none !important; }
 
-@media(max-width:500px) {
-    .container { padding: 10px; }
-    .search-box { flex-direction: column; }
-    button { width: 100%; }
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .forecast {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { min-height: auto; }
+
+    .side-links {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .details {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .layout { padding: 10px; }
+
+    .search-box {
+        grid-template-columns: 1fr;
+    }
+
+    .search-box button {
+        min-height: 48px;
+    }
+
+    .forecast {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .side-links {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .hero { padding: 20px; }
+    .hero-icon { font-size: 42px; }
+
+    .banner {
+        flex-direction: column;
+        text-align: center;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="layout">
 
-    <div class="header">
-        <h1>🌦 AgriSmart</h1>
-        <h2 id="pageTitle">Weather Updates</h2>
-        <p id="subtitle">Current Weather and 5-Day Forecast</p>
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <h2>🌿 Agri<span>Smart</span></h2>
+        <p>Smart Farming Platform</p>
     </div>
+
+    <nav class="side-links">
+
+        <a href="{{ url_for('dashboard') }}">
+            <span class="side-icon">🏠</span> Dashboard
+        </a>
+
+        <a href="{{ url_for('vegetables') }}">
+            <span class="side-icon">🥕</span> Vegetable Prices
+        </a>
+
+        <a href="{{ url_for('fertilizers_page') }}">
+            <span class="side-icon">🌱</span> Fertilizers
+        </a>
+
+        <a href="{{ url_for('weather') }}" class="active">
+            <span class="side-icon">🌤️</span> Weather
+        </a>
+
+        <a href="{{ url_for('ai_doctor') }}">
+            <span class="side-icon">🩺</span> AI Doctor
+        </a>
+
+    </nav>
+
+    <hr class="side-divider">
+
+    <nav class="side-links">
+        <a href="{{ url_for('logout') }}">
+            <span class="side-icon">🚪</span> Logout
+        </a>
+    </nav>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="content">
+
+    <header class="hero">
+        <div>
+            <h1>Agri<span>Smart</span> Weather</h1>
+            <p id="subtitle">Current Weather and 5-Day Forecast</p>
+        </div>
+        <div class="hero-icon">🌦️</div>
+    </header>
+
+
+    <nav class="top-nav">
+        <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('vegetables') }}">🥕 Vegetables</a>
+        <a href="{{ url_for('fertilizers_page') }}">🌱 Fertilizers</a>
+        <a href="{{ url_for('weather') }}" class="active">🌤️ Weather</a>
+        <a href="{{ url_for('ai_doctor') }}">🩺 AI Doctor</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+    </nav>
+
+
+    <h2 class="heading" id="pageTitle">🌦 Weather Updates</h2>
+
+
+    <!-- LANGUAGE -->
 
     <div class="language">
-        <button onclick="setLanguage('en')">English</button>
-        <button onclick="setLanguage('kn')">ಕನ್ನಡ</button>
+        <button id="englishBtn"
+                class="active"
+                onclick="setLanguage('en')">
+            English
+        </button>
+
+        <button id="kannadaBtn"
+                onclick="setLanguage('kn')">
+            ಕನ್ನಡ
+        </button>
     </div>
+
+
+    <!-- SEARCH -->
 
     <div class="search-box">
 
-        <input type="text"
-               id="cityInput"
-               placeholder="Enter city name"
-               onkeydown="if(event.key==='Enter') searchWeather()">
+        <input
+            type="text"
+            id="cityInput"
+            placeholder="Enter city name"
+            onkeydown="if(event.key==='Enter') searchWeather()">
 
         <button onclick="searchWeather()" id="searchBtn">
             Search
@@ -184,13 +601,19 @@ footer {
 
     </div>
 
+
     <p id="message" role="status">
         Enter a city name or use your location.
     </p>
 
+
+    <!-- WEATHER SECTION -->
+
     <div id="weatherSection" hidden>
 
-        <div class="card current">
+        <!-- CURRENT WEATHER -->
+
+        <section class="weather-card current">
 
             <h2 id="currentTitle">Current Weather</h2>
 
@@ -205,31 +628,38 @@ footer {
             <div class="details">
 
                 <div class="detail">
-                    💧 <span id="humidityLabel">Humidity</span>
+                    <span class="detail-icon">💧</span>
+                    <span id="humidityLabel">Humidity</span>
                     <strong id="humidity">--%</strong>
                 </div>
 
                 <div class="detail">
-                    💨 <span id="windLabel">Wind Speed</span>
+                    <span class="detail-icon">💨</span>
+                    <span id="windLabel">Wind Speed</span>
                     <strong id="wind">-- km/h</strong>
                 </div>
 
                 <div class="detail">
-                    🌡 <span id="feelsLabel">Feels Like</span>
+                    <span class="detail-icon">🌡️</span>
+                    <span id="feelsLabel">Feels Like</span>
                     <strong id="feels">--°C</strong>
                 </div>
 
                 <div class="detail">
-                    🌧 <span id="rainLabel">Rainfall</span>
+                    <span class="detail-icon">🌧️</span>
+                    <span id="rainLabel">Rainfall</span>
                     <strong id="rain">-- mm</strong>
                 </div>
 
             </div>
-        </div>
+        </section>
 
-        <div class="card">
 
-            <h2 id="forecastTitle">
+        <!-- FORECAST -->
+
+        <section class="weather-card">
+
+            <h2 class="forecast-title" id="forecastTitle">
                 📅 5-Day Weather Forecast
             </h2>
 
@@ -237,24 +667,39 @@ footer {
                 <p>Forecast will appear here.</p>
             </div>
 
-        </div>
+        </section>
 
     </div>
 
+
+    <!-- BOTTOM BANNER -->
+
+    <section class="banner">
+        <div class="banner-icon">🌱</div>
+        <div>
+            <h2>Smart Farming with AgriSmart</h2>
+            <p>
+                Check weather conditions and forecasts to help
+                plan irrigation and other farming activities.
+            </p>
+        </div>
+    </section>
+
+
     <footer>
-        <p>AgriSmart - Smart Agriculture Information System</p>
+        AgriSmart · Smart Agriculture Information System
     </footer>
 
+</main>
 </div>
+
 
 <script>
 
-// ======================================
-// OPENWEATHERMAP API KEY
-// ======================================
-
-// Generate your NEW key:
-// https://home.openweathermap.org/api_keys
+/* IMPORTANT:
+   Generate a NEW OpenWeatherMap API key.
+   Do not reuse the key pasted in your earlier file.
+*/
 
 const API_KEY = "55b549d7bc1fdfb500214c5baec26fb4";
 
@@ -263,14 +708,12 @@ const API_BASE = "https://api.openweathermap.org";
 let language = "en";
 
 
-// ======================================
-// LANGUAGE TRANSLATIONS
-// ======================================
+/* TRANSLATIONS */
 
 const translations = {
 
     en: {
-        title: "Weather Updates",
+        title: "🌦 Weather Updates",
         subtitle: "Current Weather and 5-Day Forecast",
         city: "Enter city name",
         search: "Search",
@@ -288,13 +731,13 @@ const translations = {
         ipFailed: "Could not detect your location. Search for a city.",
         enterCity: "Please enter a city name.",
         notFound: "City not found. Check the spelling.",
-        keyMissing: "Please add your OpenWeatherMap API key in the code.",
+        keyMissing: "Please add your new OpenWeatherMap API key.",
         today: "Today",
         forecastUnavailable: "Forecast unavailable."
     },
 
     kn: {
-        title: "ಹವಾಮಾನ ಮಾಹಿತಿ",
+        title: "🌦 ಹವಾಮಾನ ಮಾಹಿತಿ",
         subtitle: "ಪ್ರಸ್ತುತ ಹವಾಮಾನ ಮತ್ತು 5 ದಿನಗಳ ಮುನ್ಸೂಚನೆ",
         city: "ನಗರದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
         search: "ಹುಡುಕಿ",
@@ -312,7 +755,7 @@ const translations = {
         ipFailed: "ಸ್ಥಳ ಪತ್ತೆಯಾಗಲಿಲ್ಲ. ನಗರದ ಹೆಸರನ್ನು ಹುಡುಕಿ.",
         enterCity: "ದಯವಿಟ್ಟು ನಗರದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
         notFound: "ನಗರ ಕಂಡುಬಂದಿಲ್ಲ. ಹೆಸರನ್ನು ಪರಿಶೀಲಿಸಿ.",
-        keyMissing: "OpenWeatherMap API ಕೀ ಸೇರಿಸಿ.",
+        keyMissing: "ಹೊಸ OpenWeatherMap API ಕೀ ಸೇರಿಸಿ.",
         today: "ಇಂದು",
         forecastUnavailable: "ಮುನ್ಸೂಚನೆ ಲಭ್ಯವಿಲ್ಲ."
     }
@@ -320,9 +763,7 @@ const translations = {
 };
 
 
-// ======================================
-// HELPER FUNCTIONS
-// ======================================
+/* HELPERS */
 
 const $ = id => document.getElementById(id);
 
@@ -335,9 +776,7 @@ function showMessage(message) {
 }
 
 
-// ======================================
-// CHANGE LANGUAGE
-// ======================================
+/* LANGUAGE */
 
 function setLanguage(lang) {
 
@@ -355,14 +794,14 @@ function setLanguage(lang) {
     $("windLabel").textContent = tr("wind");
     $("feelsLabel").textContent = tr("feels");
     $("rainLabel").textContent = tr("rain");
-
     $("forecastTitle").textContent = tr("forecast");
+
+    $("englishBtn").classList.toggle("active", lang === "en");
+    $("kannadaBtn").classList.toggle("active", lang === "kn");
 }
 
 
-// ======================================
-// CHECK API KEY
-// ======================================
+/* API KEY CHECK */
 
 function checkAPIKey() {
 
@@ -379,9 +818,7 @@ function checkAPIKey() {
 }
 
 
-// ======================================
-// API REQUEST FUNCTION
-// ======================================
+/* API REQUEST */
 
 async function fetchJSON(url) {
 
@@ -398,20 +835,16 @@ async function fetchJSON(url) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-
         throw new Error(
             `${response.status}: ${data.message || response.statusText}`
         );
-
     }
 
     return data;
 }
 
 
-// ======================================
-// SEARCH ANY CITY
-// ======================================
+/* SEARCH CITY */
 
 async function searchWeather() {
 
@@ -449,17 +882,13 @@ async function searchWeather() {
     } catch (error) {
 
         console.error("City search error:", error);
-
         showMessage("Search error: " + error.message);
 
     }
-
 }
 
 
-// ======================================
-// GPS LOCATION
-// ======================================
+/* GPS LOCATION */
 
 function getLiveLocation() {
 
@@ -494,9 +923,7 @@ function getLiveLocation() {
                 }
 
             } catch (error) {
-
                 console.warn("Reverse location lookup failed:", error);
-
             }
 
             await loadWeather(lat, lon, placeName);
@@ -506,14 +933,10 @@ function getLiveLocation() {
         function(error) {
 
             if (error.code === 1) {
-
                 showMessage(tr("gpsDenied"));
-
             } else {
-
                 showMessage(tr("gpsFailed"));
                 ipLocationFallback();
-
             }
 
         },
@@ -529,9 +952,7 @@ function getLiveLocation() {
 }
 
 
-// ======================================
-// APPROXIMATE IP LOCATION
-// ======================================
+/* APPROXIMATE LOCATION */
 
 async function ipLocationFallback() {
 
@@ -563,9 +984,7 @@ async function ipLocationFallback() {
 }
 
 
-// ======================================
-// LOAD CURRENT WEATHER
-// ======================================
+/* LOAD WEATHER */
 
 async function loadWeather(lat, lon, place) {
 
@@ -595,9 +1014,7 @@ async function loadWeather(lat, lon, place) {
     }
 
 
-    // ==================================
-    // LOAD 5-DAY FORECAST SEPARATELY
-    // ==================================
+    /* LOAD FIVE-DAY FORECAST */
 
     const forecastURL =
         `${API_BASE}/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${encodeURIComponent(API_KEY)}`;
@@ -624,9 +1041,7 @@ async function loadWeather(lat, lon, place) {
 }
 
 
-// ======================================
-// DISPLAY CURRENT WEATHER
-// ======================================
+/* CURRENT WEATHER */
 
 function displayCurrentWeather(data, place) {
 
@@ -660,9 +1075,7 @@ function displayCurrentWeather(data, place) {
 }
 
 
-// ======================================
-// DISPLAY 5-DAY FORECAST
-// ======================================
+/* FIVE-DAY FORECAST */
 
 function displayForecast(data) {
 
@@ -683,9 +1096,7 @@ function displayForecast(data) {
         }
 
         daily[date].temps.push(item.main.temp);
-
         daily[date].rain.push((item.pop || 0) * 100);
-
         daily[date].items.push(item);
 
     });
@@ -703,6 +1114,7 @@ function displayForecast(data) {
     }
 
     $("forecast").innerHTML = "";
+
 
     dates.forEach((date, index) => {
 
@@ -732,7 +1144,6 @@ function displayForecast(data) {
             );
 
         const card = document.createElement("div");
-
         card.className = "day";
 
         const title = document.createElement("h3");
@@ -779,9 +1190,7 @@ function displayForecast(data) {
 }
 
 
-// ======================================
-// START APPLICATION
-// ======================================
+/* START */
 
 setLanguage("en");
 

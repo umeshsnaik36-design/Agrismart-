@@ -1,55 +1,234 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>{% block title %}AgriSmart{% endblock %}</title>
 
     <link rel="stylesheet"
-      <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
+          href="{{ url_for('static', filename='css/style.css') }}?v=7">
+
     <style>
-        .language-buttons {
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f2f7f3;
+        }
+
+        /* NAVIGATION */
+
+        .nav {
+            width: 100%;
+            min-height: 85px;
+            background: linear-gradient(120deg, #164b35, #075c2c);
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .language-buttons button {
-            min-width: 80px;
-            padding: 9px 12px;
-            background: white;
-            color: #14532d;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .language-buttons button.active {
-            background: #d9f5df;
-            outline: 2px solid #ffffff;
+            padding: 14px 5%;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 18px rgba(0,0,0,.18);
+            position: relative;
+            z-index: 100;
         }
 
         .brand {
             display: flex;
-            align-items: center;
-            gap: 10px;
+            flex-direction: column;
             text-decoration: none;
-            flex-wrap: wrap;
+            flex-shrink: 0;
+            gap: 4px;
+        }
+
+        .brand-name {
+            font-size: 27px;
+            font-weight: 900;
+            color: white;
         }
 
         .brand-tagline {
-            font-size: 13px;
-            font-weight: normal;
-            color: #d9f5df;
+            color: #d6f0df;
+            font-size: 12px;
+            font-weight: 600;
         }
 
-        @media(max-width:600px) {
+        /* NAV LINKS */
+
+        .navlinks {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .navlinks a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .navlinks a:hover {
+            color: #a6ff35;
+            transform: translateY(-2px);
+        }
+
+        /* LANGUAGE BUTTONS */
+
+        .language-buttons {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .language-buttons button {
+            min-width: 75px;
+            padding: 10px 14px;
+            background: white;
+            color: #14532d;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,.15);
+            transition: .3s;
+        }
+
+        .language-buttons button:hover {
+            transform: translateY(-2px);
+        }
+
+        .language-buttons button.active {
+            background: #a6ff35;
+            color: #164b35;
+            outline: 2px solid white;
+        }
+
+        /* MAIN CONTENT */
+
+        main.container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+            min-height: 65vh;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash {
+            padding: 13px 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .flash.success {
+            background: #d9f5df;
+            color: #14532d;
+        }
+
+        .flash.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .flash.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .flash.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #557064;
+            font-size: 13px;
+        }
+
+        /* FARMER DASHBOARD */
+
+        body.dashboard-page {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #526d68 !important;
+            overflow-x: hidden;
+        }
+
+        body.dashboard-page nav.nav,
+        body.dashboard-page footer {
+            display: none !important;
+        }
+
+        body.dashboard-page main.container {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 100vh;
+        }
+
+        /* AUTH PAGES */
+
+        body.auth-page {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #526d68 !important;
+            overflow-x: hidden;
+        }
+
+        body.auth-page nav.nav,
+        body.auth-page footer {
+            display: none !important;
+        }
+
+        body.auth-page main.container {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 100vh;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 850px) {
+            .nav {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .navlinks {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .brand-name {
+                font-size: 22px;
+            }
+
             .brand-tagline {
                 font-size: 11px;
             }
@@ -58,149 +237,210 @@
                 min-width: 65px;
                 padding: 8px;
             }
+
+            .navlinks {
+                gap: 12px;
+            }
+
+            .navlinks a {
+                font-size: 12px;
+            }
+
+            main.container {
+                padding: 12px;
+            }
         }
     </style>
+
+    {% block extra_head %}{% endblock %}
+
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
 
-<nav class="nav">
+    <!-- SHARED NAVIGATION -->
 
-    <!-- AGRISMART BRAND AND SLOGAN -->
+    <nav class="nav">
 
-    <a class="brand"
-   href="{{ url_for('home') }}"
-   style="display:flex; flex-direction:column;
-          align-items:flex-start; gap:3px;">
+        <a class="brand" href="{{ url_for('home') }}">
 
-    <span style="font-size:22px; font-weight:bold;">
-        🌱 AgriSmart
-    </span>
+            <span class="brand-name">
+                🌱 AgriSmart
+            </span>
 
-    <span
-    class="brand-tagline"
-    data-en="Dharma stands on the plough "
-    data-kn="ನೇಗಿಲ ಮೇಲೆ ನಿಂತಿದೆ ಧರ್ಮ "
-    style="display:block;
-           color:#000000;
-           font-size:14px;
-           font-weight:bold;">
+            <span class="brand-tagline"
+                  data-en="Dharma stands on the plough"
+                  data-kn="ನೇಗಿಲ ಮೇಲೆ ನಿಂತಿದೆ ಧರ್ಮ">
+                Dharma stands on the plough
+            </span>
 
-    Dharma stands on the plough 
+        </a>
 
-</span>
+        <div class="navlinks">
 
-</a>
+            <!-- LANGUAGE BUTTONS -->
 
-    <div class="navlinks">
+            <div class="language-buttons">
 
-        <!-- ENGLISH AND KANNADA BUTTONS -->
+                <button type="button"
+                        id="english-button"
+                        class="active"
+                        onclick="applyLanguage('en')">
+                    English
+                </button>
 
-        <div class="language-buttons">
+                <button type="button"
+                        id="kannada-button"
+                        onclick="applyLanguage('kn')">
+                    ಕನ್ನಡ
+                </button>
+
+            </div>
+
+            <!-- COMPATIBILITY BUTTON -->
 
             <button type="button"
-                    id="english-button"
-                    onclick="applyLanguage('en')">
-                English
-            </button>
-
-            <button type="button"
-                    id="kannada-button"
-                    onclick="applyLanguage('kn')">
+                    id="language-toggle"
+                    onclick="toggleLanguage()"
+                    style="display:none;">
                 ಕನ್ನಡ
             </button>
 
-        </div>
-
-        <!-- COMPATIBILITY WITH EXISTING MAIN.JS -->
-
-        <button type="button"
-                id="language-toggle"
-                onclick="toggleLanguage()"
-                style="display:none;">
-            ಕನ್ನಡ
-        </button>
-
-        {% if session.get('user_id') %}
-
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
-
-            <a href="{{ url_for('vegetables') }}">Vegetables</a>
-
-            <a href="{{ url_for('fertilizers_page') }}">Fertilizers</a>
-
-            <a href="{{ url_for('weather') }}">Weather</a>
-
-            <a href="{{ url_for('ai_doctor') }}">AI Doctor</a>
+            <!-- ADMIN LINKS -->
 
             {% if session.get('role') == 'admin' %}
-                <a href="{{ url_for('admin') }}">Admin</a>
+
+                <a href="{{ url_for('admin') }}"
+                   data-en="Admin Dashboard"
+                   data-kn="ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">
+                    Admin Dashboard
+                </a>
+
+                <a href="{{ url_for('logout') }}"
+                   data-en="Logout"
+                   data-kn="ಲಾಗ್ ಔಟ್">
+                    Logout
+                </a>
+
+            <!-- FARMER LINKS -->
+
+            {% elif session.get('role') == 'farmer' %}
+
+                <a href="{{ url_for('dashboard') }}"
+                   data-en="Dashboard"
+                   data-kn="ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('vegetables') }}"
+                   data-en="Vegetables"
+                   data-kn="ತರಕಾರಿಗಳು">
+                    Vegetables
+                </a>
+
+                <a href="{{ url_for('fertilizers_page') }}"
+                   data-en="Fertilizers"
+                   data-kn="ರಸಗೊಬ್ಬರಗಳು">
+                    Fertilizers
+                </a>
+
+                <a href="{{ url_for('weather') }}"
+                   data-en="Weather"
+                   data-kn="ಹವಾಮಾನ">
+                    Weather
+                </a>
+
+                <a href="{{ url_for('ai_doctor') }}"
+                   data-en="AI Doctor"
+                   data-kn="AI ಸಸ್ಯ ವೈದ್ಯರು">
+                    AI Doctor
+                </a>
+
+                <a href="{{ url_for('logout') }}"
+                   data-en="Logout"
+                   data-kn="ಲಾಗ್ ಔಟ್">
+                    Logout
+                </a>
+
+            <!-- GUEST LINKS -->
+
+            {% else %}
+
+                <a href="{{ url_for('register') }}"
+                   data-en="Register"
+                   data-kn="ನೋಂದಣಿ">
+                    Register
+                </a>
+
+                <a href="{{ url_for('login') }}"
+                   data-en="Farmer Login"
+                   data-kn="ರೈತ ಲಾಗಿನ್">
+                    Farmer Login
+                </a>
+
+                <a href="{{ url_for('admin_login') }}"
+                   data-en="Admin Login"
+                   data-kn="ನಿರ್ವಾಹಕ ಲಾಗಿನ್">
+                    Admin Login
+                </a>
+
             {% endif %}
 
-            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
 
-        {% else %}
+    </nav>
 
-            <a href="{{ url_for('register') }}">Register</a>
+    <!-- PAGE CONTENT -->
 
-            <a href="{{ url_for('login') }}">Farmer Login</a>
+    <main class="container">
 
-            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+        {% with messages = get_flashed_messages(with_categories=true) %}
 
-        {% endif %}
+            {% for category, message in messages %}
 
-    </div>
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
 
-</nav>
+            {% endfor %}
 
-<main class="container">
+        {% endwith %}
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% block content %}{% endblock %}
 
-        {% for category, message in messages %}
+    </main>
 
-            <div class="flash {{ category }}">
-                {{ message }}
-            </div>
+    <!-- FOOTER -->
 
-        {% endfor %}
+    <footer>
+        AgriSmart · Smart Agriculture Management System
+    </footer>
 
-    {% endwith %}
+    <!-- MAIN JAVASCRIPT: SINGLE LANGUAGE CONTROLLER -->
 
-    {% block content %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=7"></script>
 
-</main>
+    <!-- PAGE DESIGN FIX -->
 
-<footer>
-    AgriSmart · Smart Agriculture Management System
-</footer>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
 
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        const path = window.location.pathname.replace(/\/+$/, "");
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
+        const authPages = [
+            "/forgot-password",
+            "/reset-password",
+            "/register"
+        ];
 
-    function updateLanguageButtons() {
+        if (authPages.includes(path)) {
+            document.body.classList.add("auth-page");
+        }
 
-        const language = document.body.dataset.language || "en";
+    });
+    </script>
 
-        document.getElementById("english-button")
-            .classList.toggle("active", language === "en");
-
-        document.getElementById("kannada-button")
-            .classList.toggle("active", language === "kn");
-    }
-
-    updateLanguageButtons();
-
-    const englishButton = document.getElementById("english-button");
-    const kannadaButton = document.getElementById("kannada-button");
-
-    englishButton.addEventListener("click", updateLanguageButtons);
-    kannadaButton.addEventListener("click", updateLanguageButtons);
-
-});
-</script>
+    {% block extra_scripts %}{% endblock %}
 
 </body>
 </html>

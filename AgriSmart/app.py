@@ -1,5 +1,7 @@
+
 import smtplib
 from email.message import EmailMessage
+
 import ast
 import re
 import secrets
@@ -11,31 +13,44 @@ import json
 import urllib.parse
 import requests
 
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from functools import wraps
+
 from dotenv import load_dotenv
 
 from flask import (
-    Flask, render_template, request, redirect,
-    url_for, session, flash, jsonify
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    flash,
+    jsonify
 )
 
-BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env")
-print("Gemini key:", bool(os.getenv("GEMINI_API_KEY")))
-print("Groq key:", bool(os.getenv("GROQ_API_KEY")))
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+
 from werkzeug.utils import secure_filename
-from dotenv import load_dotenv
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+
+
+# ==========================================
+# ENVIRONMENT CONFIGURATION
+# ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
 load_dotenv(BASE_DIR / ".env", override=True)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+
+print("Gemini key:", bool(GEMINI_API_KEY))
+print("Groq key:", bool(GROQ_API_KEY))
 
 
 # ==========================================
@@ -342,53 +357,8 @@ def init_db():
                     f"ALTER TABLE vegetables ADD COLUMN {col} {definition}"
                 )
 
-        # Load vegetable catalogue
-        data_path = os.path.join(
-            BASE_DIR,
-            "vegetable_data.json"
-        )
-
-        if os.path.exists(data_path):
-
-            with open(data_path, encoding="utf-8") as f:
-                catalog = json.load(f)
-
-            for v in catalog:
-
-                exists = con.execute(
-                    "SELECT id FROM vegetables WHERE name_en=?",
-                    (v["en"],)
-                ).fetchone()
-
-                if not exists:
-
-                    image = (
-                        "https://loremflickr.com/480/320/"
-                        + urllib.parse.quote(v["photo"])
-                    )
-
-                    con.execute(
-                        """
-                        INSERT INTO vegetables(
-                            name_en,name_kn,price,image_url,unit,
-                            wholesale_price,retail_price,
-                            category,photo_term,icon
-                        )
-                        VALUES(?,?,?,?,?,?,?,?,?,?)
-                        """,
-                        (
-                            v["en"],
-                            v["kn"],
-                            0,
-                            image,
-                            "kg",
-                            v["w"],
-                            v["r"],
-                            v["cat"],
-                            v["photo"],
-                            v["icon"]
-                        )
-                    )
+        # Vegetable catalogue is discovered dynamically from AGMARKNET.
+        # Existing vegetable rows are preserved; no fixed vegetable_data.json is required.
 
                # FERTILIZER DATABASE MIGRATION
         fertilizer_columns = {
@@ -408,6 +378,50 @@ def init_db():
             if col not in fertilizer_columns:
                 con.execute(
                     f"ALTER TABLE fertilizers ADD COLUMN {col} {definition}"
+                )
+
+        # ==========================================
+        # DAILY PRICE TRACKING COLUMNS
+        # ==========================================
+
+        vegetable_price_columns = {
+            row[1]
+            for row in con.execute(
+                "PRAGMA table_info(vegetables)"
+            ).fetchall()
+        }
+
+        vegetable_price_migrations = {
+            "market_name": "TEXT NOT NULL DEFAULT ''",
+            "min_price": "REAL NOT NULL DEFAULT 0",
+            "max_price": "REAL NOT NULL DEFAULT 0",
+            "modal_price": "REAL NOT NULL DEFAULT 0",
+            "price_source": "TEXT NOT NULL DEFAULT ''",
+            "last_updated": "TEXT NOT NULL DEFAULT ''"
+        }
+
+        for column, definition in vegetable_price_migrations.items():
+            if column not in vegetable_price_columns:
+                con.execute(
+                    f"ALTER TABLE vegetables ADD COLUMN {column} {definition}"
+                )
+
+        fertilizer_price_columns = {
+            row[1]
+            for row in con.execute(
+                "PRAGMA table_info(fertilizers)"
+            ).fetchall()
+        }
+
+        fertilizer_price_migrations = {
+            "price_source": "TEXT NOT NULL DEFAULT ''",
+            "last_updated": "TEXT NOT NULL DEFAULT ''"
+        }
+
+        for column, definition in fertilizer_price_migrations.items():
+            if column not in fertilizer_price_columns:
+                con.execute(
+                    f"ALTER TABLE fertilizers ADD COLUMN {column} {definition}"
                 )
 
         # IMPORT OLD FERTILIZER LIST
@@ -527,6 +541,435 @@ def init_db():
                 print("Fertilizer catalogue import completed.")
             else:
                 print("WARNING: Old fertilizer list was not found.")
+
+
+# ==========================================
+# AUTOMATIC PRICE FETCHING
+# ==========================================
+
+def _clean_text(value):
+    return " ".join(str(value or "").strip().lower().split())
+
+
+def _to_float(value):
+    try:
+        return float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _date_key(value):
+    """Convert common source date formats into a sortable value."""
+    value = str(value or "").strip()
+    for fmt in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            pass
+    return datetime.min.date()
+
+
+# AGMARKNET publishes mixed agricultural commodities. This alias map limits
+# automatic catalogue creation to recognized vegetables and their common names.
+# It is not a fixed display catalogue: rows are created only when the API reports them.
+AGMARKNET_VEGETABLE_ALIASES = {
+    "amaranthus": "Amaranthus", "amaranth": "Amaranthus",
+    "amaranth leaves": "Amaranthus", "amaranthus leaves": "Amaranthus",
+    "ash gourd": "Ash Gourd", "winter melon": "Ash Gourd",
+    "ash gourd winter melon": "Ash Gourd",
+    "baby corn": "Baby Corn", "corn baby": "Baby Corn",
+    "banana flower": "Banana Flower", "banana blossom": "Banana Flower",
+    "banana stem": "Banana Stem", "plantain stem": "Banana Stem",
+    "banana green": "Raw Banana", "raw banana": "Raw Banana", "plantain": "Raw Banana",
+    "beans": "Beans", "french beans": "Beans", "beans french": "Beans",
+    "beetroot": "Beetroot", "beet root": "Beetroot",
+    "bhindi": "Ladies Finger", "okra": "Ladies Finger", "lady finger": "Ladies Finger",
+    "ladies finger": "Ladies Finger", "bendi": "Ladies Finger",
+    "bitter gourd": "Bitter Gourd", "karela": "Bitter Gourd",
+    "bottle gourd": "Bottle Gourd", "lauki": "Bottle Gourd",
+    "brinjal": "Brinjal", "eggplant": "Brinjal", "aubergine": "Brinjal",
+    "cabbage": "Cabbage", "red cabbage": "Red Cabbage",
+    "capsicum": "Capsicum", "bell pepper": "Capsicum",
+    "carrot": "Carrot", "cauliflower": "Cauliflower",
+    "chow chow": "Chow Chow", "chayote": "Chow Chow",
+    "cluster beans": "Cluster Beans", "guar": "Cluster Beans", "guar beans": "Cluster Beans",
+    "colocasia": "Colocasia", "arbi": "Colocasia", "taro": "Colocasia",
+    "cucumber": "Cucumber", "cucumbar kheera": "Cucumber", "drumstick": "Drumstick", "moringa pods": "Drumstick",
+    "elephant yam": "Elephant Yam", "suran": "Elephant Yam", "yam": "Yam",
+    "garlic": "Garlic", "ginger": "Ginger",
+    "green chilli": "Green Chilli", "green chillies": "Green Chilli",
+    "chilli green": "Green Chilli", "chillies green": "Green Chilli",
+    "green peas": "Green Peas", "peas green": "Green Peas",
+    "ivy gourd": "Ivy Gourd", "tindora": "Ivy Gourd", "kovakkai": "Ivy Gourd",
+    "knol khol": "Knol Khol", "knool khol": "Knol Khol", "kohlrabi": "Knol Khol",
+    "methi leaves": "Fenugreek Leaves", "fenugreek leaves": "Fenugreek Leaves",
+    "mint": "Mint Leaves", "mint leaves": "Mint Leaves",
+    "onion": "Onion", "onion big": "Onion", "onion (big)": "Onion",
+    "small onion": "Shallots", "onion small": "Shallots", "onion (small)": "Shallots", "shallots": "Shallots",
+    "potato": "Potato", "potatoes": "Potato", "pumpkin": "Pumpkin", "red pumpkin": "Pumpkin",
+    "raddish": "Radish", "ridgeguard tori": "Ridge Gourd", "ridgeguard": "Ridge Gourd",
+    "snakeguard": "Snake Gourd", "ginger green": "Ginger", "green ginger": "Ginger",
+    "radish": "Radish", "ridge gourd": "Ridge Gourd", "turai": "Ridge Gourd",
+    "snake gourd": "Snake Gourd", "spinach": "Spinach", "palak": "Spinach",
+    "sweet potato": "Sweet Potato", "tomato": "Tomato", "tomatoes": "Tomato",
+    "spring onion": "Spring Onion", "spring onions": "Spring Onion",
+    "coriander leaves": "Coriander Leaves", "coriander": "Coriander Leaves",
+    "curry leaves": "Curry Leaves", "lemon": "Lemon",
+    "mushroom": "Mushroom", "mushrooms": "Mushroom",
+    "broad beans": "Broad Beans", "avare": "Broad Beans", "avarekai": "Broad Beans",
+    "cowpea": "Cowpea", "cowpea pods": "Cowpea", "long beans": "Cowpea",
+    "broad bean": "Broad Beans", "bottle gourd small": "Bottle Gourd",
+    "bunch beans": "Beans", "green avare": "Broad Beans",
+    "seemebadnekai": "Chow Chow", "thondekai": "Ivy Gourd",
+    "thogrikai": "Broad Beans", "snake gourd": "Snake Gourd",
+    "pointed gourd": "Pointed Gourd", "parwal": "Pointed Gourd",
+    "zucchini": "Zucchini", "broccoli": "Broccoli", "lettuce": "Lettuce",
+    "turnip": "Turnip", "raw papaya": "Raw Papaya", "papaya raw": "Raw Papaya",
+    "raw mango": "Raw Mango", "green mango": "Raw Mango", "corn": "Corn",
+    # Combined names already used by older AgriSmart catalogue rows.
+    "brinjal / eggplant": "Brinjal",
+    "broad beans / flat beans": "Broad Beans",
+    "capsicum / bell pepper": "Capsicum",
+    "chayote / chow chow": "Chow Chow",
+    "ivy gourd / tindora": "Ivy Gourd",
+    "knol khol / kohlrabi": "Knol Khol",
+    "ladies finger / okra": "Ladies Finger",
+    "cowpea / long beans": "Cowpea",
+    "colocasia / taro root": "Colocasia",
+    "fenugreek leaves / methi": "Fenugreek Leaves",
+    "spinach / palak": "Spinach",
+    "sorrel leaves / gongura": "Sorrel Leaves",
+    "raw banana / plantain": "Raw Banana",
+    "onion (small / shallots)": "Shallots",
+}
+
+VEGETABLE_KANNADA_NAMES = {
+    "Tomato": "ಟೊಮೇಟೊ", "Onion": "ಈರುಳ್ಳಿ", "Potato": "ಆಲೂಗಡ್ಡೆ",
+    "Brinjal": "ಬದನೆಕಾಯಿ", "Cabbage": "ಎಲೆಕೋಸು", "Cauliflower": "ಹೂಕೋಸು",
+    "Carrot": "ಕ್ಯಾರೆಟ್", "Capsicum": "ದಪ್ಪ ಮೆಣಸಿನಕಾಯಿ", "Beans": "ಹುರಳಿಕಾಯಿ",
+    "Green Peas": "ಬಟಾಣಿ", "Cucumber": "ಸೌತೆಕಾಯಿ", "Ladies Finger": "ಬೆಂಡೆಕಾಯಿ",
+    "Green Chilli": "ಹಸಿಮೆಣಸಿನಕಾಯಿ", "Bottle Gourd": "ಸೋರೆಕಾಯಿ",
+    "Ridge Gourd": "ಹೀರೆಕಾಯಿ", "Bitter Gourd": "ಹಾಗಲಕಾಯಿ",
+    "Snake Gourd": "ಪಡುವಲಕಾಯಿ", "Drumstick": "ನುಗ್ಗೆಕಾಯಿ", "Radish": "ಮೂಲಂಗಿ",
+    "Beetroot": "ಬೀಟ್ರೂಟ್", "Sweet Potato": "ಸಿಹಿ ಗೆಣಸು", "Pumpkin": "ಕುಂಬಳಕಾಯಿ",
+    "Ash Gourd": "ಬೂದು ಕುಂಬಳಕಾಯಿ", "Baby Corn": "ಬೇಬಿ ಕಾರ್ನ್",
+    "Banana Flower": "ಬಾಳೆಹೂವು", "Banana Stem": "ಬಾಳೆದಿಂಡು",
+    "Chow Chow": "ಸೀಮೆ ಬದನೆಕಾಯಿ",
+    "Cluster Beans": "ಗೋರಿಕಾಯಿ", "Broad Beans": "ಅವರೆಕಾಯಿ",
+    "Ivy Gourd": "ತೊಂಡೆಕಾಯಿ", "Garlic": "ಬೆಳ್ಳುಳ್ಳಿ", "Ginger": "ಶುಂಠಿ",
+    "Spinach": "ಪಾಲಕ್ ಸೊಪ್ಪು", "Amaranthus": "ದಂಟಿನ ಸೊಪ್ಪು",
+    "Coriander Leaves": "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು", "Mint Leaves": "ಪುದೀನಾ ಸೊಪ್ಪು",
+    "Curry Leaves": "ಕರಿಬೇವು", "Lemon": "ನಿಂಬೆಹಣ್ಣು",
+}
+
+
+def _canonical_vegetable_name(value):
+    """Return one stable catalogue name for common vegetable aliases."""
+    key = _clean_text(value).replace("_", " ").replace("-", " ").lower()
+    key = " ".join(key.split()).strip(" ,;:")
+    match = AGMARKNET_VEGETABLE_ALIASES.get(key)
+    if match:
+        return match
+
+    # Remove market variety/grade suffixes such as "Tomato (Local)".
+    base = re.sub(r"\s*[\(\[].*?[\)\]]\s*", " ", key)
+    base = " ".join(base.split()).strip(" ,;:")
+    match = AGMARKNET_VEGETABLE_ALIASES.get(base)
+    if match:
+        return match
+
+    # Older catalogues contain combined labels ("Brinjal / Eggplant",
+    # "Ladies Finger / Okra", etc.). Resolve either side to the same key,
+    # even when a particular spelling is missing from the explicit alias map.
+    for part in re.split(r"\s*(?:/|\bor\b|\band\b)\s*", base):
+        part = " ".join(part.split()).strip(" ,;:")
+        match = AGMARKNET_VEGETABLE_ALIASES.get(part)
+        if match:
+            return match
+    return None
+
+
+def _mark_agmarknet_checked():
+    checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with db() as con:
+        con.execute(
+            "INSERT OR REPLACE INTO site_settings(setting_key,setting_value) VALUES(?,?)",
+            ("india_mandi_last_checked", checked_at)
+        )
+
+
+def refresh_vegetable_prices():
+    """Fetch the newest reported Karnataka mandi quote for each vegetable.
+
+    The API's default/latest-day response can be a partial daily feed (for
+    example, only a handful of markets may have reported so far). To avoid
+    marking every other vegetable unavailable, check the available dates in
+    the API's 30-day retention window and keep the newest genuine quote for
+    each recognized vegetable. All source prices are ₹/quintal and are stored
+    as ₹/kg. The original arrival date and market are retained for display.
+    """
+    api_url = "https://api.dharun.dev/v1/mandi"
+    state = os.getenv("AGMARKNET_STATE", "Karnataka").strip() or "Karnataka"
+    district = os.getenv("AGMARKNET_DISTRICT", "").strip()
+    market_filter = os.getenv("AGMARKNET_MARKET", "").strip()
+    headers = {"Accept": "application/json", "User-Agent": "AgriSmart/1.0"}
+
+    # Read the catalogue first. We can stop searching older days once every
+    # existing catalogue vegetable has a reported quote.
+    with db() as con:
+        existing_rows = con.execute(
+            "SELECT id, name_en FROM vegetables"
+        ).fetchall()
+    target_names = {
+        (_canonical_vegetable_name(row["name_en"]) or _clean_text(row["name_en"]))
+        for row in existing_rows
+    }
+
+    newest_by_vegetable = {}
+    ignored = 0
+    no_price = 0
+    fetch_errors = []
+
+    def add_records(records):
+        nonlocal ignored, no_price
+        if not isinstance(records, list):
+            return
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            canonical = _canonical_vegetable_name(record.get("commodity"))
+            if not canonical:
+                ignored += 1
+                continue
+            minimum = _to_float(record.get("min_price"))
+            maximum = _to_float(record.get("max_price"))
+            modal = _to_float(record.get("modal_price"))
+            if (minimum is None or maximum is None or modal is None
+                    or minimum < 0 or maximum < minimum or modal <= 0):
+                no_price += 1
+                continue
+            arrival_date = str(record.get("arrival_date") or record.get("date") or "").strip()
+            previous = newest_by_vegetable.get(canonical)
+            if (previous is None or _date_key(arrival_date) > _date_key(
+                    previous.get("arrival_date") or previous.get("date") or "")):
+                newest_by_vegetable[canonical] = record
+
+    # Use India local date for historical queries. The first request deliberately
+    # omits `date`: the API then returns its newest published mandi day. When
+    # tomorrow's data is published, the next page opening automatically picks it up.
+    india_tz = timezone(timedelta(hours=5, minutes=30))
+    today = datetime.now(india_tz).date()
+    # First request the API's newest published feed, then look backwards through
+    # its 30-day retention window only when older reports are needed for coverage.
+    for day_offset in range(30):
+        params = {"state": state, "limit": 1000}
+        if district:
+            params["district"] = district
+        if market_filter:
+            params["market"] = market_filter
+        if day_offset:
+            params["date"] = (today - timedelta(days=day_offset)).isoformat()
+        try:
+            response = requests.get(
+                api_url, params=params, headers=headers, timeout=12
+            )
+            response.raise_for_status()
+            payload = response.json()
+            records = payload.get("data", []) if isinstance(payload, dict) else []
+            if not isinstance(records, list):
+                raise ValueError("Mandi API returned an unexpected data format.")
+            add_records(records)
+        except (requests.RequestException, ValueError) as exc:
+            fetch_errors.append(f"{params.get('date', 'latest')}: {exc}")
+            app.logger.warning("Mandi API fetch failed for %s: %s", params.get("date", "latest"), exc)
+            # Keep trying older dates; one failed day should not block other quotes.
+            continue
+
+        # If every existing vegetable already has a quote, older API calls
+        # cannot improve coverage for the catalogue.
+        if target_names and target_names.issubset(newest_by_vegetable.keys()):
+            break
+
+    if not newest_by_vegetable:
+        _mark_agmarknet_checked()
+        return {
+            "status": "error" if fetch_errors else "unavailable",
+            "discovered": 0, "updated": 0, "no_price": no_price,
+            "message": ("Mandi API could not be reached: " + "; ".join(fetch_errors[:2]))
+                       if fetch_errors else "No valid Karnataka vegetable quotes were returned in the last 30 days."
+        }
+
+    discovered = 0
+    updated = 0
+    with db() as con:
+        existing_rows = con.execute(
+            "SELECT id, name_en FROM vegetables"
+        ).fetchall()
+        existing_ids = {}
+        for row in existing_rows:
+            known_name = (_canonical_vegetable_name(row["name_en"])
+                          or _clean_text(row["name_en"]))
+            existing_ids.setdefault(known_name, []).append(row["id"])
+
+        for canonical, record in newest_by_vegetable.items():
+            vegetable_ids = existing_ids.get(canonical, [])
+            if not vegetable_ids:
+                photo_term = canonical.lower() + " vegetable"
+                image_url = "https://loremflickr.com/480/320/" + urllib.parse.quote(photo_term)
+                cursor = con.execute(
+                    """INSERT INTO vegetables(
+                        name_en,name_kn,price,image_url,unit,wholesale_price,
+                        retail_price,category,photo_term,icon,market_name,
+                        min_price,max_price,modal_price,price_source,last_updated
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (canonical, VEGETABLE_KANNADA_NAMES.get(canonical, ""), 0,
+                     image_url, "kg", "", "", "Vegetables", photo_term,
+                     "🥬", "", 0, 0, 0, "", "")
+                )
+                vegetable_ids = [cursor.lastrowid]
+                existing_ids[canonical] = vegetable_ids
+                discovered += 1
+
+            minimum_kg = round(_to_float(record.get("min_price")) / 100, 2)
+            maximum_kg = round(_to_float(record.get("max_price")) / 100, 2)
+            modal_kg = round(_to_float(record.get("modal_price")) / 100, 2)
+            arrival_date = str(record.get("arrival_date") or record.get("date") or "").strip()
+            updated_at = arrival_date or datetime.now(timezone.utc).date().isoformat()
+            market_name = str(record.get("market", "")).strip()
+            # Update every legacy duplicate row that represents this same
+            # vegetable, so no alias card keeps showing a stale Not available.
+            for vegetable_id in vegetable_ids:
+                con.execute(
+                    """UPDATE vegetables
+                       SET price=?, wholesale_price=?, min_price=?, max_price=?,
+                           modal_price=?, market_name=?, price_source=?, last_updated=?
+                       WHERE id=?""",
+                    (modal_kg, f"{modal_kg:.2f}", minimum_kg, maximum_kg,
+                     modal_kg, market_name, "AGMARKNET via India Mandi API",
+                     updated_at, vegetable_id)
+                )
+                updated += 1
+
+    _mark_agmarknet_checked()
+    return {
+        "status": "success",
+        "discovered": discovered,
+        "updated": updated,
+        "no_price": no_price,
+        "ignored_non_vegetable_records": ignored,
+        "dates_checked": min(30, day_offset + 1),
+        "message": (
+            f"Discovered {discovered} new vegetables and updated {updated} "
+            f"latest reported mandi prices in ₹/kg. Checked up to "
+            f"{min(30, day_offset + 1)} available dates."
+        )
+    }
+
+def refresh_fertilizer_prices():
+    """
+    Fetch fertilizer prices from a configured JSON feed.
+
+    There is no universal public daily retail-price API for all fertilizer
+    brands and pack sizes. Configure FERTILIZER_PRICE_FEED_URL to a trusted
+    provider or official feed returning:
+      {"prices":[{"name":"Urea","brand":"Brand","pack":"45 kg",
+                  "price":266,"source":"Source name",
+                  "updated_at":"2026-12-25"}]}
+
+    Only exact name + brand + pack matches are updated. No sample or
+    estimated price is ever inserted by this function.
+    """
+    feed_url = os.getenv("FERTILIZER_PRICE_FEED_URL", "").strip()
+    if not feed_url:
+        return {
+            "status": "skipped",
+            "updated": 0,
+            "message": (
+                "FERTILIZER_PRICE_FEED_URL is not configured. "
+                "No fertilizer prices were changed."
+            )
+        }
+
+    headers = {"Accept": "application/json"}
+    token = os.getenv("FERTILIZER_PRICE_FEED_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    try:
+        response = requests.get(
+            feed_url,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        app.logger.exception("Fertilizer price feed failed")
+        return {
+            "status": "error",
+            "updated": 0,
+            "message": f"Could not retrieve fertilizer prices: {exc}"
+        }
+
+    products = payload.get("prices", []) if isinstance(payload, dict) else payload
+    if not isinstance(products, list):
+        return {
+            "status": "unavailable",
+            "updated": 0,
+            "message": "Fertilizer feed must contain a JSON prices list."
+        }
+
+    updated = 0
+    skipped = 0
+    with db() as con:
+        for item in products:
+            if not isinstance(item, dict):
+                skipped += 1
+                continue
+
+            name = _clean_text(item.get("name"))
+            brand = _clean_text(item.get("brand"))
+            pack = _clean_text(item.get("pack"))
+            price = _to_float(item.get("price"))
+            source_name = str(item.get("source", "")).strip()
+            updated_at = str(
+                item.get("updated_at", "")
+            ).strip() or datetime.now(timezone.utc).date().isoformat()
+
+            if not name or price is None or price <= 0 or not source_name:
+                skipped += 1
+                continue
+
+            cursor = con.execute(
+                """
+                UPDATE fertilizers
+                SET price=?, price_source=?, last_updated=?
+                WHERE lower(trim(name))=?
+                  AND lower(trim(COALESCE(brand, '')))=?
+                  AND lower(trim(COALESCE(pack, '')))=?
+                """,
+                (price, source_name, updated_at, name, brand, pack)
+            )
+
+            if cursor.rowcount:
+                updated += cursor.rowcount
+            else:
+                skipped += 1
+
+    return {
+        "status": "success",
+        "updated": updated,
+        "skipped": skipped,
+        "message": "Fertilizer feed checked; only exact product matches were updated."
+    }
+
+
+def refresh_all_prices():
+    """Entry point for a daily GitHub Actions scheduled job."""
+    return {
+        "vegetables": refresh_vegetable_prices(),
+        "fertilizers": refresh_fertilizer_prices()
+    }
 
 
 # ==========================================
@@ -756,28 +1199,38 @@ def login():
 
         identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
+        selected_role = request.form.get("role", "farmer").strip().lower()
+
+        if selected_role not in ("farmer", "admin"):
+            flash("Invalid login selection.", "danger")
+            return redirect(url_for("home"))
 
         with db() as con:
             user = con.execute(
                 """
                 SELECT * FROM users
-                WHERE role = 'farmer'
+                WHERE role = ?
                 AND (LOWER(email) = LOWER(?) OR mobile = ?)
                 """,
-                (identifier, identifier)
+                (selected_role, identifier, identifier)
             ).fetchone()
 
         if user and check_password_hash(user["password"], password):
 
+            session.clear()
+
             session.update(
                 user_id=user["id"],
                 name=user["name"],
-                role="farmer"
+                role=user["role"]
             )
+
+            if user["role"] == "admin":
+                return redirect(url_for("admin"))
 
             return redirect(url_for("dashboard"))
 
-        flash("Invalid farmer login details.", "danger")
+        flash("Invalid login details. Please try again.", "danger")
 
     with db() as con:
         setting = con.execute(
@@ -794,16 +1247,11 @@ def login():
         else "https://images.unsplash.com/photo-1592982537447-6f2a6a0b2a4b?w=1800&q=85"
     )
 
-    print("FARMER BACKGROUND:", farmer_photo)
-
     return render_template(
         "login.html",
-        title="Farmer Login",
+        title="AgriSmart Login",
         farmer_photo=farmer_photo
     )
-
-
-
 # ==========================================
 # ADMIN LOGIN
 # ==========================================
@@ -813,26 +1261,20 @@ def admin_login():
 
     if request.method == "POST":
 
-        email = request.form.get(
-            "email", ""
-        ).strip().lower()
-
+        identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
 
         with db() as con:
-
             user = con.execute(
                 """
                 SELECT * FROM users
-                WHERE email=? AND role='admin'
+                WHERE role = 'admin'
+                AND (LOWER(email) = LOWER(?) OR mobile = ?)
                 """,
-                (email,)
+                (identifier, identifier)
             ).fetchone()
 
-        if user and check_password_hash(
-            user["password"],
-            password
-        ):
+        if user and check_password_hash(user["password"], password):
 
             session.update(
                 user_id=user["id"],
@@ -842,10 +1284,7 @@ def admin_login():
 
             return redirect(url_for("admin"))
 
-        flash(
-            "Invalid admin login details.",
-            "danger"
-        )
+        flash("Invalid admin login details.", "danger")
 
     return render_template(
         "login.html",
@@ -874,9 +1313,7 @@ def logout():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-
     return render_template("dashboard.html")
-
 
 # ==========================================
 # VEGETABLE MARKET
@@ -885,11 +1322,52 @@ def dashboard():
 @app.route("/vegetables")
 @login_required
 def vegetables():
+    # Fetch the newest published mandi data every time the Vegetable Market opens.
+    # The API's un-dated request automatically picks up a newly published day
+    # (including tomorrow's data once the provider releases it); older reports
+    # are checked only to fill vegetables absent from the latest partial feed.
+    result = refresh_vegetable_prices()
+    if result.get("status") == "error":
+        app.logger.warning("Automatic vegetable price refresh failed: %s", result.get("message"))
+        flash("Live mandi prices could not be refreshed. Showing the last saved prices.", "warning")
 
     with db() as con:
-        items = con.execute(
-            "SELECT * FROM vegetables ORDER BY id"
+        database_items = con.execute(
+            "SELECT * FROM vegetables ORDER BY name_en COLLATE NOCASE"
         ).fetchall()
+
+    # Older project databases may contain multiple display labels for one
+    # vegetable (for example, Brinjal and Brinjal / Eggplant). Render one card
+    # per canonical vegetable and prefer the row with a genuine mandi quote.
+    unique_items = {}
+    for row in database_items:
+        item = dict(row)
+        canonical = _canonical_vegetable_name(item.get("name_en"))
+        identity = canonical or " ".join(_clean_text(item.get("name_en")).lower().split())
+        current = unique_items.get(identity)
+        item_has_price = bool(_to_float(item.get("modal_price")) and _to_float(item.get("modal_price")) > 0)
+        current_has_price = bool(current and _to_float(current.get("modal_price")) and _to_float(current.get("modal_price")) > 0)
+
+        # Prefer the canonical English/Kannada label, then prefer a real quote,
+        # and finally prefer the newest reported quote among duplicate rows.
+        if canonical:
+            item["name_en"] = canonical
+            item["name_kn"] = VEGETABLE_KANNADA_NAMES.get(canonical) or item.get("name_kn", "")
+        replace = current is None
+        if current is not None:
+            current_is_canonical = current.get("name_en") == identity
+            item_is_canonical = canonical is not None
+            if item_has_price and not current_has_price:
+                replace = True
+            elif item_has_price == current_has_price:
+                if item_is_canonical and not current_is_canonical:
+                    replace = True
+                elif item_has_price and _date_key(item.get("last_updated")) > _date_key(current.get("last_updated")):
+                    replace = True
+        if replace:
+            unique_items[identity] = item
+
+    items = sorted(unique_items.values(), key=lambda item: item["name_en"].lower())
 
     categories = sorted({
         v["category"]
@@ -902,6 +1380,7 @@ def vegetables():
         items=items,
         categories=categories
     )
+
 # ==========================================
 # FERTILIZERS
 # ==========================================
@@ -919,6 +1398,25 @@ def fertilizers_page():
         "fertilizers.html",
         items=items
     )
+
+
+@app.route("/admin/prices/refresh", methods=["POST"])
+@admin_required
+def admin_refresh_prices():
+    results = refresh_all_prices()
+    vegetable_result = results["vegetables"]
+    fertilizer_result = results["fertilizers"]
+
+    flash(
+        "Vegetable prices: " + vegetable_result.get("message", "Checked."),
+        "info" if vegetable_result["status"] in ("success", "skipped") else "warning"
+    )
+    flash(
+        "Fertilizer prices: " + fertilizer_result.get("message", "Checked."),
+        "info" if fertilizer_result["status"] in ("success", "skipped") else "warning"
+    )
+    return redirect(url_for("admin"))
+
 
 # ==========================================
 # WEATHER PAGE
@@ -1682,6 +2180,8 @@ def delete_vegetable(item_id):
         flash("Could not delete vegetable.", "danger")
 
     return redirect(url_for("admin"))
+
+
 # ==========================================
 # SAVE / UPDATE FERTILIZER
 # ==========================================
@@ -1700,13 +2200,8 @@ def save_fertilizer():
     unit = request.form.get("unit", "bag").strip()
 
     try:
-        price = float(request.form.get("price", "0").replace(",", ""))
-
-        if price < 0:
-            raise ValueError("Price cannot be negative.")
-
         if not name:
-            raise ValueError("Enter the fertilizer name.")
+            raise ValueError("Enter fertilizer name.")
 
         with db() as con:
 
@@ -1714,7 +2209,7 @@ def save_fertilizer():
 
             if item_id:
                 old_item = con.execute(
-                    "SELECT image_url FROM fertilizers WHERE id=?",
+                    "SELECT * FROM fertilizers WHERE id=?",
                     (item_id,)
                 ).fetchone()
 
@@ -1724,7 +2219,9 @@ def save_fertilizer():
             photo = request.files.get("photo")
 
             if photo and photo.filename:
-                image_url = save_catalogue_photo(photo, "fertilizers")
+                image_url = save_catalogue_photo(
+                    photo, "fertilizers"
+                )
             else:
                 image_url = validate_image_url(
                     request.form.get("image_url", "")
@@ -1738,37 +2235,87 @@ def save_fertilizer():
                     """
                     UPDATE fertilizers
                     SET name=?, name_kn=?, brand=?, pack=?,
-                        price=?, description=?, image_url=?, unit=?
+                        description=?, image_url=?, unit=?
                     WHERE id=?
                     """,
                     (
                         name, name_kn, brand, pack,
-                        price, description, image_url, unit, item_id
-                    )
-                )
-            else:
-                con.execute(
-                    """
-                    INSERT INTO fertilizers(
-                        name, name_kn, brand, pack,
-                        price, description, image_url, unit
-                    )
-                    VALUES(?,?,?,?,?,?,?,?)
-                    """,
-                    (
-                        name, name_kn, brand, pack,
-                        price, description, image_url, unit
+                        description, image_url, unit, item_id
                     )
                 )
 
-        flash("Fertilizer saved successfully!", "success")
+                flash("Fertilizer updated successfully!", "success")
+
+            else:
+                con.execute(
+                    """
+                    INSERT INTO fertilizers
+                    (name, name_kn, brand, pack, price,
+                     description, image_url, unit)
+                    VALUES (?, ?, ?, ?, 0, ?, ?, ?)
+                    """,
+                    (
+                        name, name_kn, brand, pack,
+                        description, image_url, unit
+                    )
+                )
+
+                flash("Fertilizer added successfully!", "success")
 
     except ValueError as e:
         flash(str(e), "danger")
 
     except Exception:
-        app.logger.exception("Fertilizer save failed")
-        flash("Could not save fertilizer. Check the application log.", "danger")
+        app.logger.exception("Fertilizer save error")
+        flash("Fertilizer save failed.", "danger")
+
+    return redirect(url_for("admin"))
+
+
+# ==========================================
+# UPDATE FERTILIZER PRICE
+# ==========================================
+
+@app.route("/admin/fertilizer/update-price", methods=["POST"])
+@admin_required
+def update_fertilizer_price():
+
+    item_id = request.form.get("id", "").strip()
+    price_text = request.form.get("price", "").strip()
+
+    try:
+        if not item_id:
+            raise ValueError("Fertilizer ID missing.")
+
+        price = float(price_text.replace(",", ""))
+
+        if price <= 0:
+            raise ValueError("Enter a valid price.")
+
+        with db() as con:
+
+            result = con.execute(
+                """
+                UPDATE fertilizers
+                SET price=?,
+                    last_updated=CURRENT_TIMESTAMP,
+                    price_source='Admin Manual'
+                WHERE id=?
+                """,
+                (price, item_id)
+            )
+
+            if result.rowcount == 0:
+                raise ValueError("Fertilizer not found.")
+
+        flash("Fertilizer price updated!", "success")
+
+    except ValueError as e:
+        flash(str(e), "danger")
+
+    except Exception:
+        app.logger.exception("Price update error")
+        flash("Price update failed.", "danger")
 
     return redirect(url_for("admin"))
 
@@ -1795,9 +2342,6 @@ def delete_farmer(user_id):
     return redirect(url_for("admin"))
 
 
-# ==========================================
-# RUN APPLICATION
-# ==========================================
 # ==========================================
 # FORGOT PASSWORD OTP TABLE
 # ==========================================
@@ -2071,6 +2615,11 @@ def reset_password():
             return redirect(url_for("login"))
 
     return render_template("reset_password.html")
+# Initialize/migrate the database when the application is imported
+# (including when started by Gunicorn on a hosting platform).
+init_db()
+
+
 if __name__ == "__main__":
     from waitress import serve
 

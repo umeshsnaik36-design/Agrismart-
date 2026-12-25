@@ -1,1 +1,328 @@
-{% extends "base.html" %}{% block title %}Farmer Registration{% endblock %}{% block content %}<section class="panel narrow"><h1>Farmer Registration</h1><form method="post"><label>Full name</label><input name="name" required><label>Mobile number</label><input name="mobile" required><label>Email</label><input type="email" name="email" required><label>Password (minimum 6 characters)</label><input type="password" name="password" minlength="6" required><button class="btn">Create Account</button></form><p>Already registered? <a href="{{ url_for('login') }}">Login</a></p></section>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}Farmer Registration{% endblock %}
+
+{% block content %}
+
+<style>
+.registration-page {
+    min-height: 78vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+    background:
+        radial-gradient(circle at 15% 10%, #dff3e955, transparent 30%),
+        linear-gradient(135deg, #526D68, #718b80, #405c56);
+    border-radius: 22px;
+}
+
+.registration-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 35px 30px;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #effff7, #c9e5d5);
+    border: 1px solid #ffffffa8;
+    box-shadow:
+        0 22px 40px #102f2045,
+        inset 0 2px 3px #ffffff,
+        0 8px 0 #315a4540;
+}
+
+.language-switch {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.language-switch button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #164b35;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.language-switch button:hover {
+    background: #38b000;
+}
+
+.registration-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #38b000, #176b38);
+    box-shadow:
+        0 9px 0 #12502e,
+        0 15px 24px #164b3540,
+        inset 0 2px 3px #ffffff75;
+}
+
+.registration-card h1 {
+    text-align: center;
+    color: #164B35;
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.registration-description {
+    text-align: center;
+    color: #526d60;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.registration-card label {
+    display: block;
+    color: #164B35;
+    font-weight: bold;
+    margin: 16px 0 8px;
+    font-size: 14px;
+}
+
+.registration-card input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #a9c8b5;
+    border-radius: 13px;
+    box-sizing: border-box;
+    outline: none;
+    background: linear-gradient(145deg, #ffffff, #eaf7ef);
+    color: #18382b;
+    font-size: 15px;
+    box-shadow:
+        inset 0 3px 7px #164b3515,
+        0 4px 0 #9abda5;
+    transition: .2s;
+}
+
+.registration-card input:focus {
+    border-color: #38B000;
+    box-shadow: 0 0 0 4px #38b00022;
+}
+
+.registration-submit {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    border: 0;
+    border-radius: 13px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(145deg, #48c51a, #258500);
+    box-shadow:
+        0 6px 0 #1b6500,
+        0 12px 20px #164b3540,
+        inset 0 1px 0 #ffffff60;
+    transition: .2s;
+}
+
+.registration-submit:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+}
+
+.registration-submit:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #1b6500;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 24px;
+    color: #526d60;
+    font-size: 14px;
+}
+
+.login-link a {
+    color: #176b38;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    color: #38B000;
+}
+
+@media(max-width:500px) {
+    .registration-card {
+        padding: 27px 20px;
+    }
+}
+</style>
+
+<div class="registration-page">
+
+    <section class="registration-card">
+
+        <!-- Language Switch -->
+        <div class="language-switch">
+
+            <button type="button"
+                    onclick="applyRegistrationLanguage('en')">
+                English
+            </button>
+
+            <button type="button"
+                    onclick="applyRegistrationLanguage('kn')">
+                ಕನ್ನಡ
+            </button>
+
+        </div>
+
+        <div class="registration-icon">👨‍🌾</div>
+
+        <h1 data-en="Farmer Registration"
+            data-kn="ರೈತರ ನೋಂದಣಿ">
+            Farmer Registration
+        </h1>
+
+        <p class="registration-description"
+           data-en="Join AgriSmart and access smart farming services."
+           data-kn="AgriSmart ಗೆ ಸೇರಿ ಮತ್ತು ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸೇವೆಗಳನ್ನು ಪಡೆಯಿರಿ.">
+            Join AgriSmart and access smart farming services.
+        </p>
+
+        <form method="post">
+
+            <label data-en="Full Name"
+                   data-kn="ಪೂರ್ಣ ಹೆಸರು">
+                Full Name
+            </label>
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter your full name"
+                data-en-placeholder="Enter your full name"
+                data-kn-placeholder="ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ"
+                autocomplete="name"
+                required
+            >
+
+            <label data-en="Mobile Number"
+                   data-kn="ಮೊಬೈಲ್ ಸಂಖ್ಯೆ">
+                Mobile Number
+            </label>
+
+            <input
+                type="tel"
+                name="mobile"
+                placeholder="Enter mobile number"
+                data-en-placeholder="Enter mobile number"
+                data-kn-placeholder="ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ"
+                autocomplete="tel"
+                required
+            >
+
+            <label data-en="Email Address"
+                   data-kn="ಇಮೇಲ್ ವಿಳಾಸ">
+                Email Address
+            </label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                data-en-placeholder="Enter your email"
+                data-kn-placeholder="ನಿಮ್ಮ ಇಮೇಲ್ ನಮೂದಿಸಿ"
+                autocomplete="email"
+                required
+            >
+
+            <label data-en="Password (minimum 6 characters)"
+                   data-kn="ಪಾಸ್‌ವರ್ಡ್ (ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು)">
+                Password (minimum 6 characters)
+            </label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Create a password"
+                data-en-placeholder="Create a password"
+                data-kn-placeholder="ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಿ"
+                minlength="6"
+                autocomplete="new-password"
+                required
+            >
+
+            <button type="submit" class="registration-submit">
+                <span data-en="🌱 Create Account"
+                      data-kn="🌱 ಖಾತೆ ರಚಿಸಿ">
+                    🌱 Create Account
+                </span>
+            </button>
+
+        </form>
+
+        <p class="login-link">
+
+            <span data-en="Already registered?"
+                  data-kn="ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಿದ್ದೀರಾ?">
+                Already registered?
+            </span>
+
+            <a href="{{ url_for('login') }}"
+               data-en="Login"
+               data-kn="ಲಾಗಿನ್">
+                Login
+            </a>
+
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+function applyRegistrationLanguage(lang) {
+
+    localStorage.setItem("agrismart-language", lang);
+
+    // Translate headings, labels, paragraphs and buttons
+    document.querySelectorAll(
+        ".registration-card [data-en][data-kn]"
+    ).forEach(function(element) {
+
+        element.textContent =
+            lang === "kn"
+            ? element.getAttribute("data-kn")
+            : element.getAttribute("data-en");
+    });
+
+    // Translate input placeholders
+    document.querySelectorAll(
+        ".registration-card input[data-en-placeholder]"
+    ).forEach(function(input) {
+
+        input.placeholder =
+            lang === "kn"
+            ? input.getAttribute("data-kn-placeholder")
+            : input.getAttribute("data-en-placeholder");
+    });
+}
+
+// Load saved language
+document.addEventListener("DOMContentLoaded", function() {
+
+    const savedLanguage =
+        localStorage.getItem("agrismart-language") || "en";
+
+    applyRegistrationLanguage(savedLanguage);
+
+});
+</script>
+
+{% endblock %}

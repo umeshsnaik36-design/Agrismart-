@@ -7,137 +7,249 @@
 <title>AgriSmart - AI Plant Doctor</title>
 
 <style>
+:root {
+    --bg: #526D68;
+    --mint: #DFF3E9;
+    --pale: #C9D8D3;
+    --dark: #164B35;
+    --green: #38B000;
+    --lime: #A6FF35;
+    --ink: #18382b;
+}
 * { box-sizing: border-box; }
 
 body {
     margin: 0;
+    min-height: 100vh;
     font-family: Arial, sans-serif;
-    background: #eef7ee;
-    color: #203b29;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 12% 8%, #dff3e947, transparent 28%),
+        radial-gradient(circle at 90% 85%, #a6ff3521, transparent 30%),
+        linear-gradient(135deg, #405c56, #718b80 48%, #526d68);
+    background-attachment: fixed;
+    padding: 1px 0 28px;
 }
 
 .container {
-    max-width: 850px;
-    margin: 25px auto;
-    padding: 15px;
+    width: min(920px, calc(100% - 28px));
+    margin: 38px auto;
+    padding: 0 8px;
 }
 
 .header {
-    background: #218838;
-    color: white;
+    position: relative;
+    overflow: hidden;
     text-align: center;
-    padding: 25px;
-    border-radius: 15px;
+    color: #f4fff8;
+    padding: 34px 24px 30px;
+    border: 1px solid #ffffff47;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #1b563b, #123d2b 70%, #286a45);
+    box-shadow: 0 20px 36px #08231661,
+                inset 0 2px 1px #ffffff38,
+                inset 0 -7px 15px #00000029;
+}
+
+.header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(30px, 5vw, 42px);
+    text-shadow: 0 3px 0 #0003;
+}
+
+.header h2 {
+    margin: 0 0 8px;
+    color: var(--lime);
+    font-size: clamp(21px, 4vw, 28px);
+}
+
+.header p {
+    margin: 0;
+    color: #e0f1e6;
 }
 
 .language {
-    text-align: right;
-    margin: 15px 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 18px 2px;
 }
 
 button {
-    border: none;
-    background: #218838;
+    border: 0;
     color: white;
-    padding: 12px 18px;
-    border-radius: 8px;
+    padding: 12px 19px;
+    border-radius: 13px;
     cursor: pointer;
     font-size: 15px;
+    font-weight: bold;
+    background: linear-gradient(145deg, #48c51a, #258500);
+    box-shadow: 0 6px 0 #1b6500,
+                0 11px 18px #0d371e38,
+                inset 0 1px 0 #ffffff59;
+    transition: .2s;
 }
 
-button:hover { background: #176b2b; }
-button:disabled { opacity: .6; cursor: not-allowed; }
+button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.07);
+    box-shadow: 0 9px 0 #1b6500, 0 15px 22px #0d371e40;
+}
 
-.language button { background: #315b3b; }
+button:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #1b6500;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.language button {
+    background: linear-gradient(145deg, #47776a, #244d3d);
+    box-shadow: 0 5px 0 #173b2c, 0 8px 15px #102c2440;
+}
 
 .card {
-    background: white;
-    padding: 20px;
-    border-radius: 14px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 12px #0001;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid #ffffff9e;
+    border-radius: 25px;
+    margin: 18px 0;
+    background: linear-gradient(145deg, #effff7f5, #cfe8dbf5);
+    box-shadow: 0 18px 38px #0c2d1e38,
+                inset 0 1px 0 #ffffffbf,
+                0 17px 32px #0c2d1e33;
+}
+
+.card h2 {
+    margin: 0 0 22px;
+    color: var(--dark);
+    font-size: clamp(21px, 4vw, 26px);
+    text-shadow: 0 1px 0 white;
 }
 
 label {
     display: block;
-    margin: 12px 0 7px;
-    font-weight: bold;
+    margin: 17px 0 8px;
+    font-weight: 800;
+    color: #24543b;
 }
 
 input, textarea, select {
     width: 100%;
-    padding: 13px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 15px;
+    padding: 14px 15px;
+    border: 1px solid #a9c8b5;
+    border-radius: 13px;
+    background: linear-gradient(145deg, white, #edf8f1);
+    color: #18382b;
+    font: inherit;
+    box-shadow: inset 0 3px 7px #1b4a2d14,
+                0 3px 0 #85ad923d;
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #38a957;
+    box-shadow: 0 0 0 4px #38b00021;
 }
 
 textarea {
-    min-height: 90px;
+    min-height: 105px;
     resize: vertical;
 }
 
 .upload {
-    background: #f0f8f0;
-    padding: 18px;
-    border: 2px dashed #218838;
-    border-radius: 10px;
+    padding: 22px;
+    border: 2px dashed #39975a;
+    border-radius: 19px;
     text-align: center;
+    background: linear-gradient(145deg, #e8f8ed, #cde8d6);
+    box-shadow: inset 0 4px 12px #1c563017,
+                0 7px 0 #7dad8b47;
+}
+
+.upload p {
+    color: #426d51;
+    margin: 15px 0 0;
 }
 
 #preview {
     display: none;
     max-width: 100%;
-    max-height: 250px;
-    margin: 15px auto;
-    border-radius: 10px;
+    max-height: 300px;
+    margin: 18px auto 5px;
+    border-radius: 17px;
+    border: 5px solid white;
+    box-shadow: 0 12px 24px #0f371f40;
 }
 
 .main-btn {
     width: 100%;
-    margin-top: 15px;
-    font-weight: bold;
+    margin-top: 22px;
+    padding: 16px 20px;
+    font-size: 16px;
+    border-radius: 15px;
 }
 
 #loading {
     display: none;
     text-align: center;
-    color: #218838;
-    padding: 12px;
+    color: #176b37;
+    font-weight: bold;
+    padding: 18px;
+    margin-top: 17px;
+    border-radius: 14px;
+    background: #d2f0dc;
+    box-shadow: inset 0 2px 6px #1c63301c;
 }
 
 #error {
-    color: #c62828;
+    color: #a51f1f;
     white-space: pre-wrap;
+    font-weight: bold;
+    margin-top: 14px;
 }
 
 #diagnosisResult {
     display: none;
-    background: #f0f8f0;
-    padding: 18px;
-    border-radius: 10px;
-    margin-top: 18px;
-    line-height: 1.7;
+    background: linear-gradient(145deg, #e6f8ec, #c8e8d3);
+    padding: 22px;
+    border: 1px solid #a7d4b5;
+    border-left: 6px solid var(--green);
+    border-radius: 17px;
+    margin-top: 20px;
+    line-height: 1.8;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    box-shadow: inset 0 2px 8px #164b3514,
+                0 7px 0 #72a48140;
 }
 
 footer {
     text-align: center;
-    color: #666;
-    padding: 15px;
+    color: #f1fff5;
+    padding: 20px 10px;
+    text-shadow: 0 2px 5px #18382b;
+    font-size: 14px;
 }
 
-@media(max-width:500px) {
-    .container { padding: 10px; }
-    .language { text-align: center; }
-    .language button { width: 48%; }
+@media(max-width:560px) {
+    .container {
+        width: calc(100% - 18px);
+        margin: 18px auto;
+    }
+    .header { padding: 28px 16px; }
+    .language { justify-content: center; }
+    .language button { width: 48%; padding: 11px 8px; }
+    .card { border-radius: 20px; }
+    .upload { padding: 15px; }
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
     <div class="header">
@@ -149,55 +261,32 @@ footer {
     </div>
 
     <div class="language">
-        <button type="button" onclick="setLanguage('en')">
-            English
-        </button>
-
-        <button type="button" onclick="setLanguage('kn')">
-            ಕನ್ನಡ
-        </button>
+        <button type="button" onclick="setLanguage('en')">English</button>
+        <button type="button" onclick="setLanguage('kn')">ಕನ್ನಡ</button>
     </div>
 
-    <!-- AI PLANT DOCTOR ONLY -->
-
     <div class="card" id="plantDoctor">
+        <h2 id="detectHeading">🌿 Plant Disease Detection</h2>
 
-        <h2 id="detectHeading">
-            🌿 Plant Disease Detection
-        </h2>
-
-        <label id="photoLabel">
-            Upload Plant / Leaf Photo
-        </label>
+        <label id="photoLabel">Upload Plant / Leaf Photo</label>
 
         <div class="upload">
-
-            <input
-                type="file"
-                id="plantImage"
-                accept="image/jpeg,image/png,image/webp"
-            >
+            <input type="file" id="plantImage"
+                   accept="image/jpeg,image/png,image/webp">
 
             <img id="preview" alt="Plant preview">
 
             <p id="photoHelp">
                 Upload a clear photo of the affected plant.
             </p>
-
         </div>
 
-        <label id="problemLabel">
-            Describe Your Plant Problem
-        </label>
+        <label id="problemLabel">Describe Your Plant Problem</label>
 
-        <textarea
-            id="question"
-            placeholder="Example: My tomato leaves are turning yellow..."
-        ></textarea>
+        <textarea id="question"
+            placeholder="Example: My tomato leaves are turning yellow..."></textarea>
 
-        <label id="answerLabel">
-            Answer Language
-        </label>
+        <label id="answerLabel">Answer Language</label>
 
         <select id="answerLanguage">
             <option value="English">English</option>
@@ -205,12 +294,8 @@ footer {
             <option value="Both">English + ಕನ್ನಡ</option>
         </select>
 
-        <button
-            type="button"
-            class="main-btn"
-            id="diagnoseBtn"
-            onclick="diagnosePlant()"
-        >
+        <button type="button" class="main-btn"
+                id="diagnoseBtn" onclick="diagnosePlant()">
             🔍 Detect Disease &amp; Get Solution
         </button>
 
@@ -219,23 +304,18 @@ footer {
         </div>
 
         <p id="error" role="alert"></p>
-
         <div id="diagnosisResult" aria-live="polite"></div>
-
     </div>
 
     <footer>
         AgriSmart - Smart Agriculture Information System
     </footer>
-
 </div>
 
 <script>
-
 let currentLanguage = "en";
 
 const translations = {
-
     en: {
         title: "AI Plant Doctor",
         subtitle: "Detect Plant Diseases and Get Specific Solutions",
@@ -251,7 +331,6 @@ const translations = {
         invalid: "Please select a valid JPG, PNG or WEBP image.",
         large: "Image must be smaller than 5 MB."
     },
-
     kn: {
         title: "AI ಸಸ್ಯ ವೈದ್ಯರು",
         subtitle: "ಸಸ್ಯ ರೋಗ ಪತ್ತೆ ಮಾಡಿ ಸೂಕ್ತ ಪರಿಹಾರ ಪಡೆಯಿರಿ",
@@ -267,57 +346,31 @@ const translations = {
         invalid: "ಸರಿಯಾದ JPG, PNG ಅಥವಾ WEBP ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ.",
         large: "ಚಿತ್ರದ ಗಾತ್ರ 5 MB ಗಿಂತ ಕಡಿಮೆ ಇರಬೇಕು."
     }
-
 };
 
-
-// LANGUAGE CHANGE
-
 function setLanguage(lang) {
-
     currentLanguage = lang;
 
-    const t = translations[
-        lang === "Kannada" || lang === "kn" ? "kn" : "en"
-    ];
+    const t = translations[lang === "kn" ? "kn" : "en"];
 
     document.getElementById("pageTitle").textContent = t.title;
-
     document.getElementById("pageSubtitle").textContent = t.subtitle;
-
     document.getElementById("detectHeading").textContent = t.heading;
-
     document.getElementById("photoLabel").textContent = t.photo;
-
     document.getElementById("photoHelp").textContent = t.help;
-
     document.getElementById("problemLabel").textContent = t.problem;
-
     document.getElementById("question").placeholder = t.placeholder;
-
     document.getElementById("answerLabel").textContent = t.language;
-
     document.getElementById("diagnoseBtn").textContent = t.diagnose;
-
     document.getElementById("loading").textContent = t.loading;
-
     document.getElementById("answerLanguage").value =
         lang === "kn" ? "Kannada" : "English";
-
 }
 
-
-// IMAGE VALIDATION
-
 function validateImage(file) {
-
     if (!file) return "";
 
-    const allowed = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowed.includes(file.type)) {
         return translations[currentLanguage].invalid;
@@ -330,83 +383,52 @@ function validateImage(file) {
     return "";
 }
 
-
-// IMAGE PREVIEW
-
 document.getElementById("plantImage").addEventListener("change", function() {
-
     const file = this.files[0];
-
     const preview = document.getElementById("preview");
-
     const error = document.getElementById("error");
 
     error.textContent = "";
 
     if (!file) {
-
         preview.style.display = "none";
-
         preview.removeAttribute("src");
-
         return;
     }
 
     const problem = validateImage(file);
 
     if (problem) {
-
         error.textContent = problem;
-
         this.value = "";
-
         preview.style.display = "none";
-
         return;
     }
 
     preview.src = URL.createObjectURL(file);
-
     preview.style.display = "block";
-
 });
 
-
-// PLANT DISEASE DETECTION
-
 async function diagnosePlant() {
-
     const file = document.getElementById("plantImage").files[0];
-
     const question = document.getElementById("question").value.trim();
-
     const language = document.getElementById("answerLanguage").value;
-
     const error = document.getElementById("error");
-
     const loading = document.getElementById("loading");
-
     const result = document.getElementById("diagnosisResult");
-
     const button = document.getElementById("diagnoseBtn");
 
     error.textContent = "";
-
     result.style.display = "none";
 
     if (!file && !question) {
-
         error.textContent = translations[currentLanguage].noInput;
-
         return;
     }
 
     const imageError = validateImage(file);
-
     if (imageError) {
-
         error.textContent = imageError;
-
         return;
     }
 
@@ -419,74 +441,48 @@ async function diagnosePlant() {
     );
 
     formData.append("language", language);
-
     formData.append("mode", "diagnosis");
 
     if (file) {
-
         formData.append("image", file);
-
     }
 
     button.disabled = true;
-
     loading.style.display = "block";
 
     try {
-
         const response = await fetch("/ai-doctor", {
-
             method: "POST",
-
             body: formData,
-
             credentials: "same-origin",
-
             headers: {
                 "X-Requested-With": "XMLHttpRequest",
                 "Accept": "application/json"
             }
-
         });
 
         const data = await response.json();
 
         if (!response.ok || data.success === false) {
-
             throw new Error(data.error || "Disease detection failed.");
-
         }
 
         if (!data.answer || !data.answer.trim()) {
-
             throw new Error("AI returned an empty answer.");
-
         }
 
         result.textContent = data.answer;
-
         result.style.display = "block";
 
     } catch (err) {
-
         error.textContent = "AI Doctor Error: " + err.message;
-
     } finally {
-
         loading.style.display = "none";
-
         button.disabled = false;
-
     }
-
 }
 
-
-// INITIAL LANGUAGE
-
 setLanguage("en");
-
 </script>
-
 </body>
 </html>
